@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://swastikarena.com/sitemap-index.xml

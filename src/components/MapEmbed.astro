@@ -1,0 +1,16 @@
+---
+import business from '../data/business.json';
+---
+
+<div class="overflow-hidden rounded-2xl border border-white/12 bg-surface-2">
+  <iframe
+    src={business.socials.googleMapEmbedUrl}
+    title={`Google Map showing ${business.name} at ${business.address.full}`}
+    width="800"
+    height="450"
+    loading="lazy"
+    referrerpolicy="no-referrer-when-downgrade"
+    class="block h-[300px] w-full border-0 sm:h-[360px]"
+    allowfullscreen
+  ></iframe>
+</div>

@@ -1,0 +1,487 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import PriceCard from '../components/PriceCard.astro';
+import GameTile from '../components/GameTile.astro';
+import GalleryGrid from '../components/GalleryGrid.astro';
+import MapEmbed from '../components/MapEmbed.astro';
+import FAQ from '../components/FAQ.astro';
+import WhatsAppButton from '../components/WhatsAppButton.astro';
+
+import business from '../data/business.json';
+import pricing from '../data/pricing.json';
+import gamesData from '../data/games.json';
+import packagesData from '../data/packages.json';
+import galleryData from '../data/gallery.json';
+import reviewsData from '../data/reviews.json';
+import faqData from '../data/faq.json';
+
+import {
+  getCallUrl,
+  getDirectionsUrl,
+  getInstagramUrl,
+  getReviewsUrl,
+  getWhatsAppUrl,
+  getWriteReviewUrl,
+  isPlaceholder,
+} from '../lib/links';
+
+const featuredGames = gamesData.games.filter((g) => g.featured).slice(0, 12);
+const galleryPreview = galleryData.items.slice(0, 6);
+
+const callUrl = getCallUrl();
+const directionsUrl = getDirectionsUrl();
+const reviewsUrl = getReviewsUrl();
+const writeReviewUrl = getWriteReviewUrl();
+const igUrl = getInstagramUrl();
+const phonePlaceholder = isPlaceholder(business.phone.e164);
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqData.items.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: item.answer,
+    },
+  })),
+};
+
+const iconAccentClass: Record<string, string> = {
+  saffron: 'text-saffron bg-saffron/12 border-saffron/35',
+  lime: 'text-lime bg-lime/12 border-lime/35',
+  cyan: 'text-cyan bg-cyan/12 border-cyan/35',
+  violet: 'text-violet bg-violet/12 border-violet/35',
+};
+
+const packageBorderClass: Record<string, string> = {
+  saffron: 'border-saffron/45 hover:border-saffron',
+  cyan: 'border-cyan/40 hover:border-cyan',
+  lime: 'border-lime/45 hover:border-lime',
+};
+---
+
+<BaseLayout
+  title="Swastik Arena | PS5 Gaming Café on CG Road, Ahmedabad"
+  description="Swastik Arena is a PS5 gaming café on CG Road, Navrangpura, Ahmedabad. 55-inch 4K TVs, AC lounge, comfy bean bags, solo, duo, and group gaming sessions. Book on WhatsApp."
+  preloadImage={business.hero.image}
+  extraSchema={[faqSchema]}
+>
+  <!-- 5.1 Hero -->
+  <section class="relative overflow-hidden border-b border-white/10">
+    <img
+      src={business.hero.image}
+      alt={business.hero.imageAlt}
+      width="1200"
+      height="800"
+      fetchpriority="high"
+      decoding="sync"
+      class="absolute inset-0 h-full w-full object-cover opacity-85"
+    />
+    <div
+      aria-hidden="true"
+      class="absolute inset-0 bg-gradient-to-r from-surface via-surface/75 to-surface/20"
+    ></div>
+    <div
+      aria-hidden="true"
+      class="absolute inset-0 bg-gradient-to-t from-surface/90 via-transparent to-surface/40"
+    ></div>
+    <div
+      aria-hidden="true"
+      class="pointer-events-none absolute -top-24 -left-24 h-80 w-80 rounded-full bg-violet/25 blur-3xl"
+    ></div>
+
+    <div class="relative mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8 lg:py-28">
+      <div class="max-w-3xl">
+        <p class="inline-flex items-center gap-2 rounded-full border border-lime/40 bg-surface-2/85 px-3.5 py-1.5 font-display text-xs font-bold lowercase tracking-wide text-lime backdrop-blur-sm">
+          <span aria-hidden="true" class="h-2 w-2 rounded-full bg-saffron"></span>
+          {business.tagline}
+        </p>
+
+        <h1 class="mt-5 font-display text-3xl font-extrabold leading-[1.12] tracking-tight text-ink text-glow-violet sm:text-5xl lg:text-6xl">
+          {business.hero.headline}
+        </h1>
+
+        <p class="mt-5 max-w-2xl text-lg leading-relaxed text-ink/90 sm:text-xl">
+          {business.hero.subheadline}
+        </p>
+
+        <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+          <WhatsAppButton label="Book on WhatsApp" location="hero" />
+
+          <a
+            href={callUrl}
+            data-track="click_call"
+            data-track-location="hero"
+            data-placeholder={phonePlaceholder ? 'true' : undefined}
+            class="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-white/25 bg-surface-2/75 px-5 py-3 text-sm font-bold text-ink backdrop-blur-sm transition hover:border-cyan hover:text-cyan"
+          >
+            <Icon name="phone" class="h-5 w-5 shrink-0" />
+            <span>Call now</span>
+          </a>
+
+          <a
+            href={directionsUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-track="click_directions"
+            data-track-location="hero"
+            class="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl px-3 py-3 text-sm font-semibold text-cyan underline decoration-cyan/50 underline-offset-4 transition hover:text-lime hover:decoration-lime"
+          >
+            <Icon name="pin" class="h-4 w-4 shrink-0" />
+            <span>Get directions</span>
+          </a>
+        </div>
+
+        <ul class="mt-9 flex flex-wrap items-center gap-x-6 gap-y-2.5 border-t border-white/15 pt-5 text-sm text-ink/90 list-none p-0">
+          <li class="inline-flex items-center gap-2">
+            <Icon name="clock" class="h-4 w-4 shrink-0 text-lime" />
+            <span>{business.hours.summary}</span>
+          </li>
+          <li class="inline-flex items-center gap-2">
+            <Icon name="pin" class="h-4 w-4 shrink-0 text-saffron" />
+            <span>{business.address.shortLocation}</span>
+          </li>
+          <li class="inline-flex items-center gap-2">
+            <Icon name="snowflake" class="h-4 w-4 shrink-0 text-cyan" />
+            <span>Air-conditioned</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5.2 Why Swastik Arena -->
+  <section class="ambient-grid border-b border-white/10 py-16 sm:py-20" aria-labelledby="why-heading">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="max-w-2xl">
+        <p class="font-display text-xs font-bold uppercase tracking-widest text-cyan">The setup</p>
+        <h2 id="why-heading" class="mt-2 font-display text-2xl font-extrabold lowercase text-ink sm:text-4xl">
+          why swastik arena
+        </h2>
+        <p class="mt-3 text-base text-ink-muted">
+          Everything you need for a chill solo run or a loud squad night in the heart of Navrangpura.
+        </p>
+      </div>
+
+      <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {business.features.map((feature) => (
+          <article class="arena-card arena-card-lift reveal p-6">
+            <div class={`inline-flex h-11 w-11 items-center justify-center rounded-xl border ${iconAccentClass[feature.accent] || iconAccentClass.cyan}`}>
+              <Icon name={feature.icon as any} class="h-5 w-5" />
+            </div>
+            <h3 class="mt-4 font-display text-base font-bold text-ink">{feature.title}</h3>
+            <p class="mt-2 text-sm leading-relaxed text-ink-muted">{feature.description}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 5.3 Pricing preview -->
+  <section id="pricing" class="border-b border-white/10 py-16 sm:py-20" aria-labelledby="pricing-heading">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div class="max-w-2xl">
+          <p class="font-display text-xs font-bold uppercase tracking-widest text-lime">Rate card</p>
+          <h2 id="pricing-heading" class="mt-2 font-display text-2xl font-extrabold lowercase text-ink sm:text-4xl">
+            simple pricing
+          </h2>
+          <p class="mt-3 text-base text-ink-muted">
+            {pricing.note}
+          </p>
+        </div>
+
+        <a
+          href="/pricing"
+          class="inline-flex min-h-[44px] items-center gap-2 self-start rounded-xl border border-white/15 px-4 py-2 text-sm font-semibold text-cyan transition hover:border-cyan hover:text-lime sm:self-auto"
+        >
+          <span>See full rate card</span>
+          <Icon name="arrow-right" class="h-4 w-4" />
+        </a>
+      </div>
+
+      <div class="mt-10 grid gap-5 md:grid-cols-3">
+        {pricing.featured.map((plan) => (
+          <div class="reveal">
+            <PriceCard
+              id={plan.id}
+              name={plan.name}
+              duration={plan.duration}
+              price={plan.price}
+              unit={plan.unit}
+              description={plan.description}
+              accent={plan.accent as any}
+              highlight={plan.highlight}
+              whatsappMessage={plan.whatsappMessage}
+              location="home_pricing"
+            />
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 5.4 Games we have -->
+  <section id="games" class="border-b border-white/10 bg-surface-2/40 py-16 sm:py-20" aria-labelledby="games-heading">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div class="max-w-2xl">
+          <p class="font-display text-xs font-bold uppercase tracking-widest text-ink">PS5 library</p>
+          <h2 id="games-heading" class="mt-2 font-display text-2xl font-extrabold lowercase text-ink sm:text-4xl">
+            games we have
+          </h2>
+          <p class="mt-3 text-base text-ink-muted">
+            Football, racing, fighting, action, and party titles ready to jump into. Looking for a specific game? Ping us on WhatsApp.
+          </p>
+        </div>
+
+        <a
+          href="/games"
+          class="inline-flex min-h-[44px] items-center gap-2 self-start rounded-xl border border-white/15 px-4 py-2 text-sm font-semibold text-cyan transition hover:border-cyan hover:text-lime sm:self-auto"
+        >
+          <span>See all games</span>
+          <Icon name="arrow-right" class="h-4 w-4" />
+        </a>
+      </div>
+
+      <div class="mt-10 grid gap-3.5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+        {featuredGames.map((game) => (
+          <div class="reveal">
+            <GameTile
+              name={game.name}
+              genre={game.genre}
+              players={game.players}
+              tags={game.tags}
+              compact
+            />
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 5.5 Packages and events (toggleable via data/packages.json) -->
+  {packagesData.enabled && (
+    <section id="packages" class="border-b border-white/10 py-16 sm:py-20" aria-labelledby="packages-heading">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="max-w-2xl">
+          <p class="font-display text-xs font-bold uppercase tracking-widest text-saffron">Squads & celebrations</p>
+          <h2 id="packages-heading" class="mt-2 font-display text-2xl font-extrabold lowercase text-ink sm:text-4xl">
+            {packagesData.heading.toLowerCase()}
+          </h2>
+          <p class="mt-3 text-base text-ink-muted">{packagesData.subheading}</p>
+        </div>
+
+        <div class="mt-10 grid gap-5 md:grid-cols-3">
+          {packagesData.items.map((pkg) => (
+            <article class={`arena-card arena-card-lift reveal flex h-full flex-col justify-between p-6 ${packageBorderClass[pkg.accent] || packageBorderClass.cyan}`}>
+              <div>
+                <h3 class="font-display text-lg font-bold lowercase text-ink">{pkg.title}</h3>
+                <p class="mt-3 text-sm leading-relaxed text-ink-muted">{pkg.description}</p>
+              </div>
+              <div class="mt-6">
+                <WhatsAppButton
+                  label="Enquire on WhatsApp"
+                  message={pkg.whatsappMessage}
+                  location={`package_${pkg.id}`}
+                  variant="outline"
+                  class="w-full"
+                />
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- 5.6 Gallery preview -->
+  <section id="gallery" class="border-b border-white/10 bg-surface-2/40 py-16 sm:py-20" aria-labelledby="gallery-heading">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div class="max-w-2xl">
+          <p class="font-display text-xs font-bold uppercase tracking-widest text-cyan">Inside the lounge</p>
+          <h2 id="gallery-heading" class="mt-2 font-display text-2xl font-extrabold lowercase text-ink sm:text-4xl">
+            the vibe
+          </h2>
+          <p class="mt-3 text-base text-ink-muted">
+            Dark walls, purple ambient glow, and big screens. Tap any photo to view full screen.
+          </p>
+        </div>
+
+        <a
+          href="/gallery"
+          class="inline-flex min-h-[44px] items-center gap-2 self-start rounded-xl border border-white/15 px-4 py-2 text-sm font-semibold text-cyan transition hover:border-cyan hover:text-lime sm:self-auto"
+        >
+          <span>View full gallery</span>
+          <Icon name="arrow-right" class="h-4 w-4" />
+        </a>
+      </div>
+
+      <div class="mt-10">
+        <GalleryGrid items={galleryPreview} lightboxId="home-gallery-lightbox" />
+      </div>
+    </div>
+  </section>
+
+  <!-- 5.7 Reviews -->
+  <section id="reviews" class="border-b border-white/10 py-16 sm:py-20" aria-labelledby="reviews-heading">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="arena-card glow-violet flex flex-col items-start justify-between gap-6 border-violet/40 p-7 sm:flex-row sm:items-center sm:p-10">
+        <div class="max-w-xl">
+          <div class="inline-flex items-center gap-1.5 text-lime" aria-hidden="true">
+            <Icon name="star" class="h-5 w-5 fill-current" />
+            <Icon name="star" class="h-5 w-5 fill-current" />
+            <Icon name="star" class="h-5 w-5 fill-current" />
+            <Icon name="star" class="h-5 w-5 fill-current" />
+            <Icon name="star" class="h-5 w-5 fill-current" />
+          </div>
+          <h2 id="reviews-heading" class="mt-3 font-display text-2xl font-extrabold lowercase text-ink sm:text-3xl">
+            rated on google
+          </h2>
+          <p class="mt-2.5 text-base text-ink-muted">
+            See what players say on our Google Business Profile—or drop a review after your session.
+          </p>
+        </div>
+
+        <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+          <a
+            href={reviewsUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-lime px-5 py-3 text-sm font-bold text-surface transition hover:brightness-110"
+          >
+            <span>Read our Google reviews</span>
+            <Icon name="external" class="h-4 w-4" />
+          </a>
+          <a
+            href={writeReviewUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-white/20 px-5 py-3 text-sm font-semibold text-ink transition hover:border-cyan hover:text-cyan"
+          >
+            <span>Leave a review</span>
+          </a>
+        </div>
+      </div>
+
+      {reviewsData.enabled && reviewsData.items.length > 0 && (
+        <div class="mt-8 grid gap-4 md:grid-cols-3">
+          {reviewsData.items.map((review: any) => (
+            <blockquote class="arena-card p-6">
+              <p class="text-sm leading-relaxed text-ink">“{review.text}”</p>
+              <footer class="mt-4 text-xs text-ink-muted">
+                — {review.author}, {review.date}
+              </footer>
+            </blockquote>
+          ))}
+        </div>
+      )}
+    </div>
+  </section>
+
+  <!-- 5.8 Location and hours -->
+  <section id="location" class="border-b border-white/10 bg-surface-2/40 py-16 sm:py-20" aria-labelledby="location-heading">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="max-w-2xl">
+        <p class="font-display text-xs font-bold uppercase tracking-widest text-saffron">Find us</p>
+        <h2 id="location-heading" class="mt-2 font-display text-2xl font-extrabold lowercase text-ink sm:text-4xl">
+          location & hours
+        </h2>
+        <p class="mt-3 text-base text-ink-muted">
+          Easy walk from Choice Circle on CG Road, right in Navrangpura.
+        </p>
+      </div>
+
+      <div class="mt-10 grid gap-8 lg:grid-cols-5">
+        <div class="space-y-5 lg:col-span-2">
+          <div class="arena-card p-6">
+            <h3 class="font-display text-base font-bold lowercase text-ink">address</h3>
+            <address class="mt-3 text-sm not-italic leading-relaxed text-ink">
+              {business.address.full}
+            </address>
+            <p class="mt-2 text-sm text-ink-muted">
+              Landmark: {business.address.landmark}
+            </p>
+
+            <div class="mt-5 flex flex-wrap gap-3">
+              <a
+                href={directionsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-track="click_directions"
+                data-track-location="home_location"
+                class="glow-saffron inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-saffron px-4 py-2.5 text-sm font-bold text-surface transition hover:brightness-110"
+              >
+                <Icon name="pin" class="h-4 w-4" />
+                <span>Get directions</span>
+              </a>
+              <a
+                href={callUrl}
+                data-track="click_call"
+                data-track-location="home_location"
+                data-placeholder={phonePlaceholder ? 'true' : undefined}
+                class="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-white/15 px-4 py-2.5 text-sm font-semibold text-ink transition hover:border-cyan hover:text-cyan"
+              >
+                <Icon name="phone" class="h-4 w-4" />
+                <span>Call</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="arena-card p-6">
+            <h3 class="font-display text-base font-bold lowercase text-ink">opening hours</h3>
+            <dl class="mt-3 divide-y divide-white/8 text-sm">
+              {business.hours.schedule.map((row) => (
+                <div class="flex items-center justify-between gap-4 py-2">
+                  <dt class="text-ink-muted">{row.day}</dt>
+                  <dd class="font-medium text-ink">{row.hours}</dd>
+                </div>
+              ))}
+            </dl>
+            <div class="mt-4 flex flex-wrap items-center gap-4 border-t border-white/10 pt-4 text-sm">
+              <span class="text-ink-muted">Phone: <span class="text-ink">{business.phone.display}</span></span>
+              {igUrl ? (
+                <a href={igUrl} target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-cyan hover:text-lime">
+                  <Icon name="instagram" class="h-4 w-4" />
+                  <span>Instagram</span>
+                </a>
+              ) : (
+                <span class="placeholder-tag">{business.socials.instagram}</span>
+              )}
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-3">
+          <MapEmbed />
+          <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+            <p class="text-sm text-ink-muted">
+              Want to lock in a slot before heading over?
+            </p>
+            <WhatsAppButton label="Message on WhatsApp" location="home_location" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5.9 FAQ -->
+  <section id="faq" class="py-16 sm:py-20" aria-labelledby="faq-heading">
+    <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+      <div class="text-center">
+        <p class="font-display text-xs font-bold uppercase tracking-widest text-lime">Good to know</p>
+        <h2 id="faq-heading" class="mt-2 font-display text-2xl font-extrabold lowercase text-ink sm:text-4xl">
+          frequently asked questions
+        </h2>
+      </div>
+
+      <div class="mt-10">
+        <FAQ headingId="faq-heading" />
+      </div>
+    </div>
+  </section>
+</BaseLayout>

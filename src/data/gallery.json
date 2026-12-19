@@ -1,0 +1,41 @@
+{
+  "note": "Real photos of Swastik Arena gaming café in /public/images/.",
+  "items": [
+    {
+      "src": "/images/swastik-arena-ps5-gaming-room.webp",
+      "alt": "Players relaxing on bean bags in the purple-lit AC gaming room at Swastik Arena, CG Road, Ahmedabad",
+      "caption": "Main AC gaming lounge with purple ambient lighting",
+      "width": 900,
+      "height": 1600,
+      "featured": true,
+      "placeholder": false
+    },
+    {
+      "src": "/images/swastik-arena-4k-tv-station.webp",
+      "alt": "Glowing wireless controller in front of a 55-inch 4K TV and PS5 console at Swastik Arena",
+      "caption": "55-inch 4K TV gaming station",
+      "width": 900,
+      "height": 1200,
+      "featured": true,
+      "placeholder": false
+    },
+    {
+      "src": "/images/swastik-arena-bean-bag-seating.webp",
+      "alt": "Gamer lounging comfortably on a black bean bag playing on a wall-mounted big screen under purple lights",
+      "caption": "Comfy bean bag seating under purple glow",
+      "width": 900,
+      "height": 1200,
+      "featured": true,
+      "placeholder": false
+    },
+    {
+      "src": "/images/swastik-arena-controller-closeup.webp",
+      "alt": "Close-up of controller lighting and big screen gameplay at Swastik Arena Navrangpura",
+      "caption": "Ready for solo, duo & squad sessions",
+      "width": 900,
+      "height": 1200,
+      "featured": true,
+      "placeholder": false
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import GalleryGrid from '../components/GalleryGrid.astro';
+import WhatsAppButton from '../components/WhatsAppButton.astro';
+import galleryData from '../data/gallery.json';
+---
+
+<BaseLayout
+  title="Photo Gallery | Swastik Arena, CG Road, Ahmedabad"
+  description="Take a look inside Swastik Arena — dark walls, purple neon ambience, 55-inch 4K TVs, and comfy bean bag seating on CG Road, Ahmedabad."
+>
+  <section class="ambient-grid border-b border-white/10 py-14 sm:py-16">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <p class="font-display text-xs font-bold uppercase tracking-widest text-cyan">Inside the lounge</p>
+      <h1 class="mt-2 font-display text-3xl font-extrabold lowercase text-ink text-glow-violet sm:text-5xl">
+        photo gallery
+      </h1>
+      <p class="mt-4 max-w-2xl text-base text-ink-muted sm:text-lg">
+        Tap any photo to open it full screen. Use arrow keys or buttons to browse.
+      </p>
+    </div>
+  </section>
+
+  <section class="py-12 sm:py-16">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <GalleryGrid items={galleryData.items} lightboxId="gallery-page-lightbox" eager />
+
+      <div class="mt-12">
+        <h2 class="font-display text-xl font-bold lowercase text-ink sm:text-2xl">
+          quick lounge walkthrough
+        </h2>
+        <div class="arena-card mt-5 max-w-md overflow-hidden p-3">
+          <video
+            controls
+            playsinline
+            preload="none"
+            poster="/images/swastik-arena-ps5-gaming-room.webp"
+            width="900"
+            height="1600"
+            class="aspect-[9/16] max-h-[620px] w-full rounded-xl bg-surface object-cover"
+          >
+            <source src="/images/swastik-arena-lounge-tour.mp4" type="video/mp4" />
+            Your browser does not support video playback.
+          </video>
+        </div>
+      </div>
+
+      <div class="arena-card mt-12 flex flex-col items-start justify-between gap-4 border-white/10 p-6 sm:flex-row sm:items-center">
+        <div>
+          <h2 class="font-display text-lg font-bold lowercase text-ink">come check it out in person</h2>
+          <p class="mt-1 text-sm text-ink-muted">
+            209, 2nd Floor, Emerald, near Choice Circle, CG Road, Navrangpura.
+          </p>
+        </div>
+        <WhatsAppButton label="Book on WhatsApp" location="gallery_cta" />
+      </div>
+    </div>
+  </section>
+</BaseLayout>

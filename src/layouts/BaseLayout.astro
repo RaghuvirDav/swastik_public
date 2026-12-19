@@ -1,0 +1,320 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Icon from '../components/Icon.astro';
+import BookingModal from '../components/BookingModal.astro';
+import business from '../data/business.json';
+import {
+  buildLocalBusinessSchema,
+  getWhatsAppUrl,
+  isPlaceholder,
+} from '../lib/links';
+
+interface Props {
+  title: string;
+  description: string;
+  canonicalPath?: string;
+  ogImage?: string;
+  extraSchema?: Record<string, unknown>[];
+  preloadImage?: string;
+}
+
+const {
+  title,
+  description,
+  canonicalPath,
+  ogImage = '/images/og-image.png',
+  extraSchema = [],
+  preloadImage,
+} = Astro.props;
+
+const rawPath = canonicalPath ?? Astro.url.pathname;
+const cleanPath = rawPath === '/' ? '/' : rawPath.replace(/\/+$/, '');
+const canonicalUrl = `${business.domain}${cleanPath === '/' ? '' : cleanPath}`;
+const absoluteOgImage = ogImage.startsWith('http') ? ogImage : `${business.domain}${ogImage}`;
+
+const localBusinessSchema = buildLocalBusinessSchema(absoluteOgImage);
+const allSchemas = [localBusinessSchema, ...extraSchema];
+
+const waUrl = getWhatsAppUrl();
+const waPlaceholder = isPlaceholder(business.phone.whatsappDigits);
+const analyticsConfig = {
+  ga4Id: business.analytics.ga4Id,
+  adsId: business.analytics.googleAdsId,
+  labels: business.analytics.conversionLabels,
+};
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b0b10" />
+    <meta name="color-scheme" content="dark" />
+
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+
+    <!-- Preload critical self-hosted variable fonts -->
+    <link
+      rel="preload"
+      href="/fonts/unbounded-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/space-grotesk-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    {preloadImage && (
+      <link
+        rel="preload"
+        href={preloadImage}
+        as="image"
+        fetchpriority="high"
+      />
+    )}
+
+    <!-- Favicons & manifest -->
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={business.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={absoluteOgImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="en_IN" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={absoluteOgImage} />
+
+    <!-- Structured Data -->
+    {allSchemas.map((schema) => (
+      <script is:inline type="application/ld+json" set:html={JSON.stringify(schema)} />
+    ))}
+  </head>
+  <body class="bg-surface text-ink antialiased">
+    <a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
+
+    <Header currentPath={cleanPath} />
+
+    <main id="main-content" tabindex="-1">
+      <slot />
+    </main>
+
+    <Footer />
+
+    <BookingModal />
+
+    <!-- Floating mobile WhatsApp action button -->
+    <a
+      href={waUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Book on WhatsApp"
+      data-track="click_whatsapp"
+      data-track-location="floating_button"
+      data-placeholder={waPlaceholder ? 'true' : undefined}
+      class="glow-saffron fixed right-4 bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] z-30 inline-flex h-14 w-14 items-center justify-center rounded-full bg-saffron text-surface transition hover:scale-105 hover:brightness-110 md:hidden"
+    >
+      <Icon name="whatsapp" class="h-7 w-7" />
+    </a>
+
+    <!-- Analytics + conversion event tracking (deferred, non-blocking, preserves UTMs) -->
+    <script is:inline define:vars={{ analyticsConfig }}>
+      (() => {
+        const isSet = (v) => typeof v === 'string' && v.trim() !== '' && !v.includes('[[');
+        const hasGa4 = isSet(analyticsConfig.ga4Id);
+        const hasAds = isSet(analyticsConfig.adsId);
+
+        // Preserve UTM parameters in sessionStorage for GA4 / WhatsApp attribution
+        const params = new URLSearchParams(window.location.search);
+        const utmKeys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'gclid'];
+        const captured = {};
+        for (const k of utmKeys) {
+          const val = params.get(k);
+          if (val) captured[k] = val;
+        }
+        if (Object.keys(captured).length > 0) {
+          try {
+            sessionStorage.setItem('swastik_utms', JSON.stringify(captured));
+          } catch {}
+        }
+
+        function getUtms() {
+          try {
+            return JSON.parse(sessionStorage.getItem('swastik_utms') || '{}');
+          } catch {
+            return {};
+          }
+        }
+
+        window.dataLayer = window.dataLayer || [];
+        function gtag() {
+          window.dataLayer.push(arguments);
+        }
+        window.gtag = window.gtag || gtag;
+
+        function loadTagScripts() {
+          if (!hasGa4 && !hasAds) return;
+          const primaryId = hasGa4 ? analyticsConfig.ga4Id : analyticsConfig.adsId;
+          const s = document.createElement('script');
+          s.async = true;
+          s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(primaryId);
+          document.head.appendChild(s);
+
+          gtag('js', new Date());
+          if (hasGa4) {
+            gtag('config', analyticsConfig.ga4Id, { send_page_view: true });
+          }
+          if (hasAds) {
+            gtag('config', analyticsConfig.adsId);
+          }
+        }
+
+        // Load analytics only after page is interactive / idle
+        if (hasGa4 || hasAds) {
+          const schedule = () => {
+            if ('requestIdleCallback' in window) {
+              requestIdleCallback(loadTagScripts, { timeout: 3000 });
+            } else {
+              setTimeout(loadTagScripts, 1200);
+            }
+          };
+          if (document.readyState === 'complete') {
+            schedule();
+          } else {
+            window.addEventListener('load', schedule, { once: true });
+          }
+        }
+
+        window.swastikTrack = function (eventName, location) {
+          const payload = { location: location || 'unknown', ...getUtms() };
+          try {
+            if (typeof window.gtag === 'function' && (hasGa4 || hasAds)) {
+              window.gtag('event', eventName, payload);
+
+              // Fire Google Ads conversion if configured
+              const labelMap = {
+                click_whatsapp: analyticsConfig.labels.whatsapp,
+                click_call: analyticsConfig.labels.call,
+                click_directions: analyticsConfig.labels.directions,
+                submit_enquiry: analyticsConfig.labels.enquiry,
+              };
+              const label = labelMap[eventName];
+              if (hasAds && isSet(label)) {
+                window.gtag('event', 'conversion', {
+                  send_to: analyticsConfig.adsId + '/' + label,
+                });
+              }
+            }
+          } catch {}
+        };
+
+        // Auto-fill Date & Time placeholders in WhatsApp booking links using the visitor's local clock
+        function fillWhatsAppDateTime() {
+          const now = new Date();
+          const next = new Date(now.getTime());
+          next.setMinutes(now.getMinutes() < 30 ? 30 : 60, 0, 0);
+
+          const dateStr = next.toLocaleDateString('en-IN', {
+            day: 'numeric',
+            month: 'short',
+            year: 'numeric',
+          });
+          const timeStr = next.toLocaleTimeString('en-IN', {
+            hour: 'numeric',
+            minute: '2-digit',
+            hour12: true,
+          }).toUpperCase();
+
+          document.querySelectorAll('a[data-track="click_whatsapp"]').forEach((link) => {
+            const rawHref = link.getAttribute('href');
+            if (!rawHref) return;
+            try {
+              const qIdx = rawHref.indexOf('?text=');
+              if (qIdx === -1) return;
+              const base = rawHref.slice(0, qIdx);
+              const text = decodeURIComponent(rawHref.slice(qIdx + 6));
+              if (!text.includes('Date: __') && !text.includes('Time: __')) return;
+              const updated = text
+                .replace('Date: __', `Date: ${dateStr}`)
+                .replace('Time: __', `Time: ${timeStr}`);
+              link.setAttribute('href', `${base}?text=${encodeURIComponent(updated)}`);
+            } catch {}
+          });
+        }
+        fillWhatsAppDateTime();
+
+        // Delegate clicks on tracked CTAs (skip double-tracking when BookingModal intercepts)
+        document.addEventListener('click', (event) => {
+          const el = event.target instanceof Element ? event.target.closest('[data-track]') : null;
+          if (!el) return;
+          if (el.getAttribute('data-track') === 'click_whatsapp') {
+            fillWhatsAppDateTime();
+            if (event.defaultPrevented) return;
+          }
+          const name = el.getAttribute('data-track');
+          const loc = el.getAttribute('data-track-location') || 'page';
+          if (name) window.swastikTrack(name, loc);
+        });
+
+        // Graceful fallback notice only when phone number is still a placeholder
+        document.addEventListener('click', (event) => {
+          const el = event.target instanceof Element ? event.target.closest('[data-track="click_call"][data-placeholder="true"]') : null;
+          if (!el) return;
+          event.preventDefault();
+          alert('Phone number placeholder: add the real phone number in src/data/business.json before launch.');
+        });
+      })();
+    </script>
+
+    <!-- Scroll-driven reveal fallback for browsers without animation-timeline: view() -->
+    <script is:inline>
+      (() => {
+        const supportsViewTimeline =
+          typeof CSS !== 'undefined' &&
+          CSS.supports('(animation-timeline: view()) and (animation-range: entry)');
+        const allowsMotion =
+          typeof matchMedia !== 'undefined' &&
+          matchMedia('(prefers-reduced-motion: no-preference)').matches;
+
+        if (!supportsViewTimeline && allowsMotion && 'IntersectionObserver' in window) {
+          const items = document.querySelectorAll('.reveal');
+          items.forEach((el) => el.classList.add('is-fallback-hidden'));
+          const io = new IntersectionObserver(
+            (entries, obs) => {
+              for (const entry of entries) {
+                if (entry.isIntersecting) {
+                  entry.target.classList.remove('is-fallback-hidden');
+                  entry.target.classList.add('is-fallback-visible');
+                  obs.unobserve(entry.target);
+                }
+              }
+            },
+            { threshold: 0.12 }
+          );
+          items.forEach((el) => io.observe(el));
+        }
+      })();
+    </script>
+  </body>
+</html>

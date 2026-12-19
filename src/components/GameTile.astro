@@ -1,0 +1,89 @@
+---
+import { isPlaceholder } from '../lib/links';
+
+interface Props {
+  name: string;
+  genre: string;
+  players: string;
+  tags?: string[];
+  compact?: boolean;
+}
+
+const { name, genre, players, tags = [], compact = false } = Astro.props;
+
+const genreAccent: Record<string, { border: string; badge: string; bar: string }> = {
+  Football: {
+    border: 'hover:border-lime/60',
+    badge: 'text-lime bg-lime/10 border-lime/35',
+    bar: 'bg-lime',
+  },
+  Racing: {
+    border: 'hover:border-cyan/60',
+    badge: 'text-cyan bg-cyan/10 border-cyan/35',
+    bar: 'bg-cyan',
+  },
+  Fighting: {
+    border: 'hover:border-saffron/60',
+    badge: 'text-saffron bg-saffron/10 border-saffron/35',
+    bar: 'bg-saffron',
+  },
+  Action: {
+    border: 'hover:border-violet/60',
+    badge: 'text-ink bg-violet/20 border-violet/60',
+    bar: 'bg-violet',
+  },
+  Party: {
+    border: 'hover:border-saffron/60',
+    badge: 'text-lime bg-lime/10 border-lime/35',
+    bar: 'bg-gradient-to-r from-violet via-cyan to-lime',
+  },
+};
+
+const style = genreAccent[genre] || {
+  border: 'hover:border-cyan/60',
+  badge: 'text-cyan bg-cyan/10 border-cyan/35',
+  bar: 'bg-cyan',
+};
+
+const namePlaceholder = isPlaceholder(name);
+const playersPlaceholder = isPlaceholder(players);
+---
+
+<article
+  data-game-card
+  data-genre={genre}
+  data-name={name.toLowerCase()}
+  data-tags={tags.join(' ').toLowerCase()}
+  class={`arena-card arena-card-lift relative overflow-hidden p-5 ${style.border}`}
+>
+  <div aria-hidden="true" class={`absolute inset-x-0 top-0 h-1 ${style.bar}`}></div>
+
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <span class={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${style.badge}`}>
+      {genre}
+    </span>
+    {!compact && (
+      <span class={`text-xs ${playersPlaceholder ? 'text-saffron/90' : 'text-ink-muted'}`}>
+        {players}
+      </span>
+    )}
+  </div>
+
+  <h3 class="mt-4 font-display text-base font-bold text-ink sm:text-lg">
+    {namePlaceholder ? (
+      <span class="placeholder-tag text-sm">{name}</span>
+    ) : (
+      name
+    )}
+  </h3>
+
+  {!compact && tags.length > 0 && (
+    <ul class="mt-3 flex flex-wrap gap-1.5 list-none p-0" aria-label="Game tags">
+      {tags.map((tag) => (
+        <li class="rounded-md bg-white/6 px-2 py-0.5 text-xs text-ink-muted">
+          {tag}
+        </li>
+      ))}
+    </ul>
+  )}
+</article>

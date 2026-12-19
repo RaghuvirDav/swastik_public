@@ -1,0 +1,42 @@
+---
+import Icon from './Icon.astro';
+import { getWhatsAppUrl, isPlaceholder } from '../lib/links';
+import business from '../data/business.json';
+
+interface Props {
+  label?: string;
+  message?: string;
+  location: string;
+  variant?: 'primary' | 'outline';
+  class?: string;
+}
+
+const {
+  label = 'Book on WhatsApp',
+  message,
+  location,
+  variant = 'primary',
+  class: className = '',
+} = Astro.props;
+
+const waUrl = getWhatsAppUrl(message);
+const waPlaceholder = isPlaceholder(business.phone.whatsappDigits);
+
+const styles =
+  variant === 'primary'
+    ? 'glow-saffron bg-saffron text-surface hover:brightness-110'
+    : 'border border-saffron/60 bg-saffron/10 text-ink hover:bg-saffron hover:text-surface';
+---
+
+<a
+  href={waUrl}
+  target="_blank"
+  rel="noopener noreferrer"
+  data-track="click_whatsapp"
+  data-track-location={location}
+  data-placeholder={waPlaceholder ? 'true' : undefined}
+  class={`inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-bold transition ${styles} ${className}`}
+>
+  <Icon name="whatsapp" class="h-5 w-5 shrink-0" />
+  <span>{label}</span>
+</a>

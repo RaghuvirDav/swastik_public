@@ -1,0 +1,169 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import GameTile from '../components/GameTile.astro';
+import Icon from '../components/Icon.astro';
+import WhatsAppButton from '../components/WhatsAppButton.astro';
+import gamesData from '../data/games.json';
+---
+
+<BaseLayout
+  title="PS5 Games Library | Swastik Arena, CG Road, Ahmedabad"
+  description="Browse the PS5 games available at Swastik Arena gaming café on CG Road, Navrangpura, Ahmedabad. Filter by genre or search for your favourite title."
+>
+  <section class="ambient-grid border-b border-white/10 py-14 sm:py-16">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <p class="font-display text-xs font-bold uppercase tracking-widest text-ink">PS5 library</p>
+      <h1 class="mt-2 font-display text-3xl font-extrabold lowercase text-ink text-glow-violet sm:text-5xl">
+        games we have
+      </h1>
+      <p class="mt-4 max-w-2xl text-base text-ink-muted sm:text-lg">
+        Filter by genre or search below. Looking for a specific title before you drop by? Ask us on WhatsApp.
+      </p>
+
+      <!-- Search + filter controls -->
+      <div class="mt-8 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div class="flex flex-wrap gap-2" role="group" aria-label="Filter games by genre">
+          <button
+            type="button"
+            data-genre-filter="all"
+            aria-pressed="true"
+            class="filter-chip inline-flex min-h-[44px] cursor-pointer items-center rounded-full border border-lime bg-lime px-4 text-sm font-bold text-surface transition"
+          >
+            All ({gamesData.games.length})
+          </button>
+          {gamesData.genres.map((genre) => {
+            const count = gamesData.games.filter((g) => g.genre === genre).length;
+            return (
+              <button
+                type="button"
+                data-genre-filter={genre}
+                aria-pressed="false"
+                class="filter-chip inline-flex min-h-[44px] cursor-pointer items-center rounded-full border border-white/15 bg-surface-2 px-4 text-sm font-medium text-ink transition hover:border-cyan hover:text-cyan"
+              >
+                {genre} ({count})
+              </button>
+            );
+          })}
+        </div>
+
+        <div class="relative w-full lg:max-w-xs">
+          <label for="game-search" class="visually-hidden">Search games</label>
+          <Icon name="search" class="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-ink-muted" />
+          <input
+            id="game-search"
+            type="search"
+            placeholder="Search games or tags..."
+            autocomplete="off"
+            class="min-h-[44px] w-full rounded-xl border border-white/15 bg-surface-2 py-2.5 pr-4 pl-10 text-sm text-ink placeholder:text-ink-muted focus:border-cyan"
+          />
+        </div>
+      </div>
+
+      <p id="games-count" role="status" aria-live="polite" class="mt-4 text-sm text-ink-muted">
+        Showing {gamesData.games.length} of {gamesData.games.length} games
+      </p>
+    </div>
+  </section>
+
+  <section class="py-12 sm:py-16">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <h2 class="visually-hidden">Available PS5 games</h2>
+      <div id="games-grid" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        {gamesData.games.map((game) => (
+          <GameTile
+            name={game.name}
+            genre={game.genre}
+            players={game.players}
+            tags={game.tags}
+          />
+        ))}
+      </div>
+
+      <div id="games-empty" hidden class="arena-card mt-6 p-10 text-center">
+        <p class="font-display text-lg font-bold lowercase text-ink">no matching games</p>
+        <p class="mt-2 text-sm text-ink-muted">
+          Try another genre or search term, or message us to check if we have it installed.
+        </p>
+        <div class="mt-5">
+          <WhatsAppButton
+            label="Ask about a game"
+            message="Hi Swastik Arena! Do you have a specific PS5 game available?"
+            location="games_empty"
+          />
+        </div>
+      </div>
+
+      <div class="arena-card mt-12 flex flex-col items-start justify-between gap-4 border-white/10 p-6 sm:flex-row sm:items-center">
+        <div>
+          <h2 class="font-display text-lg font-bold lowercase text-ink">want a specific game ready?</h2>
+          <p class="mt-1 text-sm text-ink-muted">
+            Ping us on WhatsApp before you visit and we'll confirm availability.
+          </p>
+        </div>
+        <WhatsAppButton
+          label="Book on WhatsApp"
+          message="Hi Swastik Arena! I'd like to check game availability and book a PS5 station."
+          location="games_cta"
+        />
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    (() => {
+      const buttons = Array.from(document.querySelectorAll('[data-genre-filter]'));
+      const searchInput = document.getElementById('game-search');
+      const cards = Array.from(document.querySelectorAll('[data-game-card]'));
+      const countEl = document.getElementById('games-count');
+      const emptyEl = document.getElementById('games-empty');
+
+      if (!cards.length) return;
+      let activeGenre = 'all';
+
+      function updateButtonStyles() {
+        buttons.forEach((btn) => {
+          const isSelected = btn.getAttribute('data-genre-filter') === activeGenre;
+          btn.setAttribute('aria-pressed', String(isSelected));
+          btn.className = isSelected
+            ? 'filter-chip inline-flex min-h-[44px] cursor-pointer items-center rounded-full border border-lime bg-lime px-4 text-sm font-bold text-surface transition'
+            : 'filter-chip inline-flex min-h-[44px] cursor-pointer items-center rounded-full border border-white/15 bg-surface-2 px-4 text-sm font-medium text-ink transition hover:border-cyan hover:text-cyan';
+        });
+      }
+
+      function applyFilters() {
+        const q = (searchInput && 'value' in searchInput ? searchInput.value : '').trim().toLowerCase();
+        let visible = 0;
+
+        cards.forEach((card) => {
+          const genre = card.getAttribute('data-genre') || '';
+          const name = card.getAttribute('data-name') || '';
+          const tags = card.getAttribute('data-tags') || '';
+          const matchesGenre = activeGenre === 'all' || genre === activeGenre;
+          const matchesQuery = !q || name.includes(q) || genre.toLowerCase().includes(q) || tags.includes(q);
+          const show = matchesGenre && matchesQuery;
+          card.toggleAttribute('hidden', !show);
+          if (show) visible += 1;
+        });
+
+        if (countEl) {
+          countEl.textContent = `Showing ${visible} of ${cards.length} games`;
+        }
+        if (emptyEl) {
+          emptyEl.toggleAttribute('hidden', visible > 0);
+        }
+      }
+
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeGenre = btn.getAttribute('data-genre-filter') || 'all';
+          updateButtonStyles();
+          applyFilters();
+        });
+      });
+
+      if (searchInput) {
+        searchInput.addEventListener('input', applyFilters);
+      }
+    })();
+  </script>
+</BaseLayout>

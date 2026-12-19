@@ -1,0 +1,106 @@
+{
+  "name": "Swastik Arena",
+  "wordmark": "swastik arena",
+  "tagline": "lucky start. locked in.",
+  "domain": "https://swastikarena.com",
+  "description": "PS5 gaming café on CG Road, Navrangpura, Ahmedabad with 4K screens, AC lounge, comfy bean bags, and solo, duo, and group gaming sessions.",
+  "address": {
+    "full": "209, 2nd Floor, Emerald, near Choice Circle, opp. Aditya Building, C.G. Road, Navrangpura, Ahmedabad, Gujarat 380009, India",
+    "streetAddress": "209, 2nd Floor, Emerald, near Choice Circle, opp. Aditya Building, C.G. Road, Navrangpura",
+    "landmark": "2nd floor, Emerald building, near Choice Circle, opposite Aditya Building",
+    "shortLocation": "Near Choice Circle, CG Road",
+    "addressLocality": "Ahmedabad",
+    "addressRegion": "Gujarat",
+    "postalCode": "380009",
+    "addressCountry": "IN"
+  },
+  "geo": {
+    "latitude": "[[LATITUDE]]",
+    "longitude": "[[LONGITUDE]]"
+  },
+  "phone": {
+    "display": "+91 74879 89888",
+    "e164": "+917487989888",
+    "whatsappDigits": "917487989888"
+  },
+  "hours": {
+    "summary": "[[HOURS — e.g. Mon–Sun 11:00–23:00]]",
+    "schedule": [
+      { "day": "Monday", "schemaDay": "Monday", "hours": "[[HOURS]]", "opens": "[[OPEN]]", "closes": "[[CLOSE]]" },
+      { "day": "Tuesday", "schemaDay": "Tuesday", "hours": "[[HOURS]]", "opens": "[[OPEN]]", "closes": "[[CLOSE]]" },
+      { "day": "Wednesday", "schemaDay": "Wednesday", "hours": "[[HOURS]]", "opens": "[[OPEN]]", "closes": "[[CLOSE]]" },
+      { "day": "Thursday", "schemaDay": "Thursday", "hours": "[[HOURS]]", "opens": "[[OPEN]]", "closes": "[[CLOSE]]" },
+      { "day": "Friday", "schemaDay": "Friday", "hours": "[[HOURS]]", "opens": "[[OPEN]]", "closes": "[[CLOSE]]" },
+      { "day": "Saturday", "schemaDay": "Saturday", "hours": "[[HOURS]]", "opens": "[[OPEN]]", "closes": "[[CLOSE]]" },
+      { "day": "Sunday", "schemaDay": "Sunday", "hours": "[[HOURS]]", "opens": "[[OPEN]]", "closes": "[[CLOSE]]" }
+    ]
+  },
+  "socials": {
+    "instagram": "[[INSTAGRAM URL]]",
+    "instagramHandle": "[[INSTAGRAM HANDLE]]",
+    "googleMaps": "https://share.google/nfrhAxjOrLu43yxF3",
+    "googleReviews": "https://share.google/nfrhAxjOrLu43yxF3",
+    "googleWriteReview": "https://share.google/nfrhAxjOrLu43yxF3",
+    "googleMapEmbedUrl": "https://www.google.com/maps?q=209,+Emerald,+Choice+Circle,+C.G.+Road,+Navrangpura,+Ahmedabad,+Gujarat+380009&output=embed",
+    "directionsFallbackUrl": "https://www.google.com/maps/search/?api=1&query=209,+Emerald,+Choice+Circle,+C.G.+Road,+Navrangpura,+Ahmedabad,+Gujarat+380009"
+  },
+  "priceRange": "[[PRICE RANGE]]",
+  "legalName": "[[LEGAL ENTITY NAME]]",
+  "defaultWhatsAppMessage": "Hi Swastik Arena! I'd like to book a PS5 session.",
+  "analytics": {
+    "ga4Id": "[[GA4_ID]]",
+    "googleAdsId": "[[AW-ID]]",
+    "conversionLabels": {
+      "whatsapp": "[[AW_LABEL_WHATSAPP]]",
+      "call": "[[AW_LABEL_CALL]]",
+      "directions": "[[AW_LABEL_DIRECTIONS]]",
+      "enquiry": "[[AW_LABEL_ENQUIRY]]"
+    }
+  },
+  "hero": {
+    "headline": "PS5 Gaming Café on CG Road, Ahmedabad",
+    "subheadline": "Big 4K screens, AC lounge, comfy bean bags. Come solo or bring your squad.",
+    "image": "/images/swastik-arena-hero.webp",
+    "imageAlt": "Players relaxing on bean bags playing PS5 inside the purple-lit Swastik Arena gaming lounge on CG Road, Ahmedabad",
+    "imageIsPlaceholder": false
+  },
+  "features": [
+    {
+      "title": "PS5 consoles on 55-inch 4K TVs",
+      "description": "Crisp 4K displays built for fast matches, story runs, and couch co-op.",
+      "icon": "tv",
+      "accent": "saffron"
+    },
+    {
+      "title": "Air-conditioned gaming lounge",
+      "description": "Cool, dark-walled setup with purple ambient light made for long sessions.",
+      "icon": "snowflake",
+      "accent": "cyan"
+    },
+    {
+      "title": "Bean bags and comfortable seating",
+      "description": "Sink in and stay locked in, whether it's one match or a full evening.",
+      "icon": "armchair",
+      "accent": "violet"
+    },
+    {
+      "title": "Solo, duo and group sessions",
+      "description": "Drop in on your own, challenge a friend, or bring the whole squad.",
+      "icon": "users",
+      "accent": "lime"
+    },
+    {
+      "title": "Headsets and controllers at every station",
+      "description": "Ready to play the moment you sit down—just pick your game and start.",
+      "icon": "headset",
+      "accent": "cyan"
+    },
+    {
+      "title": "Central location on CG Road, Navrangpura",
+      "description": "Easy to reach at Emerald, near Choice Circle, opposite Aditya Building.",
+      "icon": "pin",
+      "accent": "saffron"
+    }
+  ],
+  "disclaimer": "PlayStation and PS5 are trademarks of Sony Interactive Entertainment. Swastik Arena is an independent gaming café and is not affiliated with Sony."
+}

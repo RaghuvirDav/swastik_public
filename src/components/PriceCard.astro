@@ -1,0 +1,99 @@
+---
+import Icon from './Icon.astro';
+import { getWhatsAppUrl, isPlaceholder } from '../lib/links';
+import business from '../data/business.json';
+
+interface Props {
+  id?: string;
+  name: string;
+  duration: string;
+  price: string;
+  unit: string;
+  description: string;
+  accent?: 'saffron' | 'lime' | 'cyan' | 'violet';
+  highlight?: boolean;
+  whatsappMessage?: string;
+  location?: string;
+}
+
+const {
+  id,
+  name,
+  duration,
+  price,
+  unit,
+  description,
+  accent = 'cyan',
+  highlight = false,
+  whatsappMessage,
+  location = 'pricing',
+} = Astro.props;
+
+const accentBorder: Record<string, string> = {
+  saffron: 'border-saffron/50 hover:border-saffron',
+  lime: 'border-lime/60 glow-lime hover:border-lime',
+  cyan: 'border-cyan/40 hover:border-cyan',
+  violet: 'border-violet/45 hover:border-violet',
+};
+
+const badgeTone: Record<string, string> = {
+  saffron: 'text-saffron bg-saffron/12 border-saffron/40',
+  lime: 'text-lime bg-lime/12 border-lime/40',
+  cyan: 'text-cyan bg-cyan/12 border-cyan/40',
+  violet: 'text-violet bg-violet/12 border-violet/40',
+};
+
+const priceIsPlaceholder = isPlaceholder(price);
+const waUrl = getWhatsAppUrl(whatsappMessage);
+const waPlaceholder = isPlaceholder(business.phone.whatsappDigits);
+---
+
+<article
+  class={`arena-card arena-card-lift flex h-full flex-col justify-between p-6 ${highlight ? 'bg-[#14141d]' : ''} ${accentBorder[accent] || accentBorder.cyan}`}
+>
+  <div>
+    <div class="flex items-center justify-between gap-2">
+      <span class={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold ${badgeTone[accent] || badgeTone.cyan}`}>
+        {duration}
+      </span>
+      {highlight && (
+        <span class="rounded-full bg-lime px-2.5 py-0.5 text-xs font-bold text-surface">
+          Popular slot
+        </span>
+      )}
+    </div>
+
+    <h3 class="mt-4 font-display text-xl font-bold lowercase text-ink">{name}</h3>
+
+    <div class="mt-4 flex items-baseline gap-2">
+      {priceIsPlaceholder ? (
+        <span class="placeholder-tag text-base font-bold">{price}</span>
+      ) : (
+        <span class="font-display text-3xl font-extrabold text-lime text-glow-lime">
+          {price}
+        </span>
+      )}
+      <span class="text-sm text-ink-muted">{unit}</span>
+    </div>
+
+    <p class="mt-3 text-sm leading-relaxed text-ink-muted">{description}</p>
+  </div>
+
+  <a
+    href={waUrl}
+    target="_blank"
+    rel="noopener noreferrer"
+    data-track="click_whatsapp"
+    data-track-location={location}
+    data-booking-plan={id}
+    data-placeholder={waPlaceholder ? 'true' : undefined}
+    class={`mt-6 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition ${
+      highlight
+        ? 'glow-saffron bg-saffron text-surface hover:brightness-110'
+        : 'border border-white/15 bg-white/5 text-ink hover:border-cyan hover:text-cyan'
+    }`}
+  >
+    <Icon name="whatsapp" class="h-4 w-4 shrink-0" />
+    <span>Book on WhatsApp</span>
+  </a>
+</article>

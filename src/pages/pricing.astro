@@ -1,0 +1,153 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PriceCard from '../components/PriceCard.astro';
+import WhatsAppButton from '../components/WhatsAppButton.astro';
+import Icon from '../components/Icon.astro';
+import pricing from '../data/pricing.json';
+import rules from '../data/rules.json';
+import { isPlaceholder } from '../lib/links';
+---
+
+<BaseLayout
+  title="Pricing & Rate Card | Swastik Arena, CG Road, Ahmedabad"
+  description="Hourly PS5 gaming rates, group packages, and house rules at Swastik Arena gaming lounge on CG Road, Navrangpura, Ahmedabad."
+>
+  <section class="ambient-grid border-b border-white/10 py-14 sm:py-16">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <p class="font-display text-xs font-bold uppercase tracking-widest text-lime">Rate card</p>
+      <h1 class="mt-2 font-display text-3xl font-extrabold lowercase text-ink text-glow-violet sm:text-5xl">
+        pricing & packages
+      </h1>
+      <p class="mt-4 max-w-2xl text-base text-ink-muted sm:text-lg">
+        {pricing.note}. Transparent station pricing with no hidden surprises.
+      </p>
+    </div>
+  </section>
+
+  <!-- Featured cards -->
+  <section class="border-b border-white/10 py-12 sm:py-16" aria-labelledby="featured-rates-heading">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <h2 id="featured-rates-heading" class="font-display text-xl font-bold lowercase text-ink sm:text-2xl">
+        popular slots
+      </h2>
+      <div class="mt-6 grid gap-5 md:grid-cols-3">
+        {pricing.featured.map((plan) => (
+          <PriceCard
+            id={plan.id}
+            name={plan.name}
+            duration={plan.duration}
+            price={plan.price}
+            unit={plan.unit}
+            description={plan.description}
+            accent={plan.accent as any}
+            highlight={plan.highlight}
+            whatsappMessage={plan.whatsappMessage}
+            location="pricing_page_card"
+          />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Full rate card table (responsive container query) -->
+  <section class="border-b border-white/10 bg-surface-2/35 py-12 sm:py-16" aria-labelledby="full-rate-card-caption">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <h2 id="full-rate-card-caption" class="font-display text-xl font-bold lowercase text-ink sm:text-2xl">
+        full rate card
+      </h2>
+      <p class="mt-2 text-sm text-ink-muted">
+        {pricing.note}
+      </p>
+
+      <div tabindex="0" role="region" aria-labelledby="full-rate-card-caption" class="pricing-table-wrapper mt-6">
+        <table class="pricing-table">
+          <caption class="visually-hidden">Swastik Arena full PS5 rate card</caption>
+          <thead>
+            <tr>
+              <th scope="col" class="text-xs font-bold uppercase tracking-wider text-ink-muted">Plan</th>
+              <th scope="col" class="text-xs font-bold uppercase tracking-wider text-ink-muted">Duration</th>
+              <th scope="col" class="text-xs font-bold uppercase tracking-wider text-ink-muted">
+                {pricing.showWeekendRates ? 'Weekday' : 'Price'}
+              </th>
+              {pricing.showWeekendRates && (
+                <th scope="col" class="text-xs font-bold uppercase tracking-wider text-ink-muted">Weekend</th>
+              )}
+              <th scope="col" class="text-xs font-bold uppercase tracking-wider text-ink-muted">Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            {pricing.rates.map((row) => (
+              <tr>
+                <th scope="row">{row.plan}</th>
+                <td data-label="Duration" class="text-sm text-ink-muted">{row.duration}</td>
+                <td data-label={pricing.showWeekendRates ? 'Weekday' : 'Price'}>
+                  {isPlaceholder(row.weekdayPrice) ? (
+                    <span class="placeholder-tag">{row.weekdayPrice}</span>
+                  ) : (
+                    <span class="font-display text-base font-bold text-lime">{row.weekdayPrice}</span>
+                  )}
+                </td>
+                {pricing.showWeekendRates && (
+                  <td data-label="Weekend">
+                    {isPlaceholder(row.weekendPrice) ? (
+                      <span class="placeholder-tag">{row.weekendPrice}</span>
+                    ) : (
+                      <span class="font-display text-base font-bold text-lime">{row.weekendPrice}</span>
+                    )}
+                  </td>
+                )}
+                <td data-label="Notes" class="text-sm text-ink-muted">{row.notes}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <ul class="mt-5 space-y-1.5 text-sm text-ink-muted list-disc pl-5">
+        {pricing.footerNotes.map((line) => (
+          <li>{line}</li>
+        ))}
+      </ul>
+
+      {pricing.showHappyHour && (
+        <div class="arena-card glow-lime mt-8 border-lime/45 p-6">
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="rounded-full bg-lime px-3 py-1 text-xs font-bold text-surface">
+              {pricing.happyHour.title}
+            </span>
+            <span class="text-sm text-ink-muted">{pricing.happyHour.window}</span>
+          </div>
+          <p class="mt-3 text-lg font-bold text-ink">{pricing.happyHour.price}</p>
+          <p class="mt-1 text-sm text-ink-muted">{pricing.happyHour.notes}</p>
+        </div>
+      )}
+    </div>
+  </section>
+
+  <!-- House rules -->
+  <section class="py-12 sm:py-16" aria-labelledby="rules-heading">
+    <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+      <div class="arena-card p-6 sm:p-8">
+        <div class="flex items-center gap-3">
+          <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-violet/45 bg-violet/15 text-violet">
+            <Icon name="shield" class="h-5 w-5" />
+          </span>
+          <h2 id="rules-heading" class="font-display text-xl font-bold lowercase text-ink">
+            house rules
+          </h2>
+        </div>
+
+        <ul class="mt-5 space-y-3 text-sm leading-relaxed text-ink-muted list-disc pl-5">
+          {rules.items.map((rule) => (
+            <li>{rule}</li>
+          ))}
+        </ul>
+
+        <div class="mt-8 flex flex-col gap-3 border-t border-white/10 pt-6 sm:flex-row sm:items-center sm:justify-between">
+          <p class="text-sm text-ink">Ready to lock in a station on CG Road?</p>
+          <WhatsAppButton label="Book on WhatsApp" location="pricing_page_bottom" />
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

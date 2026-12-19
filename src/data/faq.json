@@ -1,0 +1,52 @@
+{
+  "items": [
+    {
+      "question": "Do I need to book in advance?",
+      "answer": "[[OWNER TO ANSWER — e.g. walk-ins welcome, booking on WhatsApp recommended on weekends/evenings]]",
+      "linkLabel": null,
+      "linkHref": null
+    },
+    {
+      "question": "How much does it cost per hour?",
+      "answer": "Current hourly and group rates are listed on our rate card. Prices are charged per station — message us on WhatsApp to confirm availability.",
+      "linkLabel": "See full rate card",
+      "linkHref": "/pricing"
+    },
+    {
+      "question": "Which games do you have?",
+      "answer": "Browse our current PS5 library across Football, Racing, Fighting, Action, and Party genres on the Games page.",
+      "linkLabel": "See all games",
+      "linkHref": "/games"
+    },
+    {
+      "question": "Can we come as a group or book for a birthday?",
+      "answer": "[[OWNER TO ANSWER — confirm max group size, advance booking notice, and birthday/group package options]]",
+      "linkLabel": "View packages & events",
+      "linkHref": "/#packages"
+    },
+    {
+      "question": "Can I play online or use my own PSN account?",
+      "answer": "[[OWNER TO ANSWER]]",
+      "linkLabel": null,
+      "linkHref": null
+    },
+    {
+      "question": "Is there parking nearby?",
+      "answer": "[[OWNER TO ANSWER]]",
+      "linkLabel": null,
+      "linkHref": null
+    },
+    {
+      "question": "Do you sell snacks and drinks?",
+      "answer": "[[OWNER TO ANSWER]]",
+      "linkLabel": null,
+      "linkHref": null
+    },
+    {
+      "question": "What are your opening hours?",
+      "answer": "[[HOURS — e.g. Mon–Sun 11:00–23:00]]. Check our Location & Hours section or message us on WhatsApp before you head over.",
+      "linkLabel": "Location & hours",
+      "linkHref": "/contact"
+    }
+  ]
+}

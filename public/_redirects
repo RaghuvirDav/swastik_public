@@ -1,0 +1,2 @@
+# Cloudflare Pages redirect: www -> apex
+https://www.swastikarena.com/* https://swastikarena.com/:splat 301!

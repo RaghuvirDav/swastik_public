@@ -1,0 +1,395 @@
+---
+import Icon from './Icon.astro';
+import pricing from '../data/pricing.json';
+import business from '../data/business.json';
+import { getWhatsAppUrl, isPlaceholder } from '../lib/links';
+
+const waDigits = business.phone.whatsappDigits.replace(/\D/g, '');
+const waPlaceholder = isPlaceholder(business.phone.whatsappDigits);
+const directWaUrl = getWhatsAppUrl();
+const plans = pricing.plans;
+---
+
+<dialog
+  id="booking-modal"
+  closedby="any"
+  aria-labelledby="booking-modal-title"
+  class="w-[min(94dvw,32rem)]"
+>
+  <div class="w-full rounded-2xl border border-white/15 bg-surface-2 p-5 shadow-2xl sm:p-6">
+    <div class="flex items-start justify-between gap-3">
+      <div>
+        <p id="booking-modal-eyebrow" class="font-display text-xs font-bold uppercase tracking-widest text-lime">Book a slot</p>
+        <h1 id="booking-modal-title" class="mt-1 font-display text-xl font-extrabold lowercase text-ink sm:text-2xl">
+          pick your time
+        </h1>
+      </div>
+      <form method="dialog">
+        <button
+          type="submit"
+          autofocus
+          aria-label="Close booking popup"
+          class="inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-xl border border-white/15 bg-surface text-ink transition hover:border-cyan hover:text-cyan"
+        >
+          <Icon name="close" class="h-5 w-5" />
+        </button>
+      </form>
+    </div>
+
+    <form id="booking-modal-form" class="mt-5 space-y-4">
+      <!-- Plan selection (hidden for custom package enquiries) -->
+      <fieldset id="booking-plan-fieldset" class="space-y-2 border-0 p-0">
+        <legend class="text-sm font-semibold text-ink">Select session</legend>
+        <div class="grid gap-2 sm:grid-cols-3">
+          {plans.map((plan, idx) => (
+            <label
+              class="booking-plan-option relative flex cursor-pointer flex-col rounded-xl border border-white/15 bg-surface p-3 transition has-[:checked]:border-lime has-[:checked]:bg-lime/10"
+            >
+              <input
+                type="radio"
+                name="plan"
+                value={plan.id}
+                checked={idx === 0}
+                class="sr-only"
+              />
+              <span class="font-display text-xs font-bold text-ink">{plan.name}</span>
+              <span class="mt-1 text-sm font-bold text-lime">{plan.priceDisplay}</span>
+              <span class="text-[11px] text-ink-muted">{plan.unit}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <!-- Date & Start time -->
+      <div class="grid gap-3 sm:grid-cols-2">
+        <div>
+          <label for="modal-date" class="block text-sm font-semibold text-ink">Date</label>
+          <input
+            id="modal-date"
+            name="date"
+            type="date"
+            required
+            class="mt-1.5 min-h-[46px] w-full rounded-xl border border-white/15 bg-surface px-3.5 py-2 text-sm text-ink focus:border-cyan"
+          />
+        </div>
+
+        <div>
+          <label for="modal-time" class="block text-sm font-semibold text-ink">Start time</label>
+          <input
+            id="modal-time"
+            name="time"
+            type="time"
+            required
+            class="mt-1.5 min-h-[46px] w-full rounded-xl border border-white/15 bg-surface px-3.5 py-2 text-sm text-ink focus:border-cyan"
+          />
+        </div>
+      </div>
+
+      <!-- Duration chips & Players -->
+      <div class="grid gap-3 sm:grid-cols-2">
+        <div>
+          <span class="block text-sm font-semibold text-ink" id="modal-duration-label">Duration</span>
+          <div class="mt-1.5 grid grid-cols-4 gap-1.5" role="radiogroup" aria-labelledby="modal-duration-label">
+            {[1, 2, 3, 4].map((hrs) => (
+              <label class="flex min-h-[44px] cursor-pointer items-center justify-center rounded-xl border border-white/15 bg-surface text-xs font-bold text-ink transition has-[:checked]:border-cyan has-[:checked]:bg-cyan has-[:checked]:text-surface">
+                <input
+                  type="radio"
+                  name="duration"
+                  value={String(hrs)}
+                  checked={hrs === 1}
+                  class="sr-only"
+                />
+                <span>{hrs}h</span>
+              </label>
+            ))}
+          </div>
+        </div>
+
+        <div>
+          <label for="modal-players" class="block text-sm font-semibold text-ink">Players</label>
+          <input
+            id="modal-players"
+            name="players"
+            type="number"
+            min="1"
+            max="12"
+            value="1"
+            required
+            class="mt-1.5 min-h-[44px] w-full rounded-xl border border-white/15 bg-surface px-3.5 py-2 text-sm text-ink disabled:cursor-not-allowed disabled:opacity-60 focus:border-cyan"
+          />
+          <p id="modal-players-hint" class="mt-1 text-xs text-ink-muted">1 player for solo rate.</p>
+        </div>
+      </div>
+
+      <!-- Live estimate -->
+      <div id="modal-estimate-box" class="flex items-center justify-between rounded-xl border border-lime/35 bg-surface px-4 py-3">
+        <div>
+          <p id="modal-estimate-label" class="text-xs font-medium text-ink-muted">Estimated total</p>
+          <p id="modal-rate-breakdown" class="text-xs text-ink-muted">₹150 × 1 hr</p>
+        </div>
+        <p id="modal-estimate" class="font-display text-2xl font-extrabold text-lime">₹150</p>
+      </div>
+
+      <a
+        id="modal-whatsapp-link"
+        href={directWaUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-skip-modal
+        class="glow-saffron inline-flex min-h-[50px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-saffron px-5 py-3 text-sm font-bold text-surface transition hover:brightness-110"
+      >
+        <Icon name="whatsapp" class="h-5 w-5" />
+        <span>Continue to WhatsApp</span>
+      </a>
+    </form>
+  </div>
+</dialog>
+
+<script is:inline define:vars={{ plans, waDigits, waPlaceholder }}>
+  (() => {
+    const dialog = document.getElementById('booking-modal');
+    const form = document.getElementById('booking-modal-form');
+    const dateInput = document.getElementById('modal-date');
+    const timeInput = document.getElementById('modal-time');
+    const playersInput = document.getElementById('modal-players');
+    const playersHint = document.getElementById('modal-players-hint');
+    const eyebrowEl = document.getElementById('booking-modal-eyebrow');
+    const titleEl = document.getElementById('booking-modal-title');
+    const planFieldset = document.getElementById('booking-plan-fieldset');
+    const estimateLabelEl = document.getElementById('modal-estimate-label');
+    const estimateEl = document.getElementById('modal-estimate');
+    const breakdownEl = document.getElementById('modal-rate-breakdown');
+    const waLink = document.getElementById('modal-whatsapp-link');
+    if (!(dialog instanceof HTMLDialogElement) || !(form instanceof HTMLFormElement)) return;
+
+    const planMap = Object.fromEntries(plans.map((p) => [p.id, p]));
+    let triggerLocation = 'modal';
+    let enquiryMode = null; // null = standard session booking, else { label, intro }
+
+    const PACKAGE_LABELS = {
+      'package_birthday-parties': {
+        eyebrow: 'Birthday party',
+        title: 'birthday enquiry',
+        intro: "Hi Swastik Arena! I'd like to enquire about booking a birthday party.",
+      },
+      'package_group-bookings': {
+        eyebrow: 'Group booking',
+        title: 'group enquiry',
+        intro: "Hi Swastik Arena! I'd like to enquire about a college/office group booking.",
+      },
+      'package_weekend-tournaments': {
+        eyebrow: 'Tournaments',
+        title: 'tournament enquiry',
+        intro: "Hi Swastik Arena! I'd like details about upcoming weekend tournaments or hosting one.",
+      },
+    };
+
+    const pad = (n) => String(n).padStart(2, '0');
+
+    function setDefaultDateTime() {
+      const now = new Date();
+      const next = new Date(now.getTime());
+      next.setMinutes(now.getMinutes() < 30 ? 30 : 60, 0, 0);
+      if (dateInput instanceof HTMLInputElement && !dateInput.value) {
+        dateInput.value = `${next.getFullYear()}-${pad(next.getMonth() + 1)}-${pad(next.getDate())}`;
+      }
+      if (timeInput instanceof HTMLInputElement && !timeInput.value) {
+        timeInput.value = `${pad(next.getHours())}:${pad(next.getMinutes())}`;
+      }
+    }
+
+    function getSelectedPlan() {
+      const checked = form.querySelector('input[name="plan"]:checked');
+      const id = checked instanceof HTMLInputElement ? checked.value : plans[0].id;
+      return planMap[id] || plans[0];
+    }
+
+    function getSelectedDuration() {
+      const checked = form.querySelector('input[name="duration"]:checked');
+      return checked instanceof HTMLInputElement ? Number(checked.value) || 1 : 1;
+    }
+
+    function updateSummary() {
+      const hours = getSelectedDuration();
+      const hrLabel = hours === 1 ? '1 hr' : `${hours} hrs`;
+
+      if (enquiryMode) {
+        let players = 6;
+        if (playersInput instanceof HTMLInputElement) {
+          playersInput.disabled = false;
+          playersInput.max = '30';
+          players = Math.max(1, Math.min(30, Number(playersInput.value) || 6));
+          if (playersHint) playersHint.textContent = 'Approximate group size (1–30).';
+        }
+        if (estimateLabelEl) estimateLabelEl.textContent = 'Group pricing';
+        if (breakdownEl) breakdownEl.textContent = "We'll share a quote on WhatsApp.";
+        if (estimateEl) estimateEl.textContent = 'Custom';
+        const result = { plan: null, hours, players, total: null };
+        syncWhatsAppLink(result);
+        return result;
+      }
+
+      const plan = getSelectedPlan();
+      let players = 1;
+
+      if (playersInput instanceof HTMLInputElement) {
+        playersInput.max = '12';
+        if (plan.perPlayer) {
+          playersInput.disabled = false;
+          if (Number(playersInput.value) < 2) playersInput.value = '2';
+          players = Math.max(1, Math.min(12, Number(playersInput.value) || 2));
+          if (playersHint) playersHint.textContent = '₹120 per player per hour.';
+        } else {
+          playersInput.value = '1';
+          playersInput.disabled = true;
+          players = 1;
+          if (playersHint) playersHint.textContent = 'Pick Multiplayer for 2+ players.';
+        }
+      }
+
+      const total = plan.perPlayer ? plan.rate * players * hours : plan.rate * hours;
+      if (estimateLabelEl) estimateLabelEl.textContent = 'Estimated total';
+      if (estimateEl) estimateEl.textContent = `₹${total}`;
+      if (breakdownEl) {
+        breakdownEl.textContent = plan.perPlayer
+          ? `₹${plan.rate} × ${players} player${players > 1 ? 's' : ''} × ${hrLabel}`
+          : `₹${plan.rate} × ${hrLabel}`;
+      }
+      const result = { plan, hours, players, total };
+      syncWhatsAppLink(result);
+      return result;
+    }
+
+    function syncWhatsAppLink(summary) {
+      if (!(waLink instanceof HTMLAnchorElement)) return;
+      const { plan, hours, players, total } = summary;
+      const rawDate = dateInput instanceof HTMLInputElement ? dateInput.value : '';
+      const rawTime = timeInput instanceof HTMLInputElement ? timeInput.value : '';
+      const dateStr = formatDisplayDate(rawDate);
+      const timeStr = formatDisplayTime(rawTime);
+      const hrLabel = hours === 1 ? '1 hr' : `${hours} hrs`;
+
+      const lines = enquiryMode
+        ? [
+            enquiryMode.intro,
+            `Date: ${dateStr}`,
+            `Time: ${timeStr}`,
+            `Duration: ${hrLabel}`,
+            `Players: ${players}`,
+          ]
+        : [
+            "Hi Swastik Arena! I'd like to book a PS5 session.",
+            `Plan: ${plan.name} (${plan.rateLabel})`,
+            `Date: ${dateStr}`,
+            `Time: ${timeStr}`,
+            `Duration: ${hrLabel}`,
+            `Players: ${players}`,
+            `Est. total: ₹${total}`,
+          ];
+      const msg = lines.join('\n');
+      const url = !waPlaceholder && waDigits
+        ? `https://wa.me/${waDigits}?text=${encodeURIComponent(msg)}`
+        : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      waLink.setAttribute('href', url);
+    }
+
+    function formatDisplayDate(yyyyMmDd) {
+      if (!yyyyMmDd) return '';
+      const [y, m, d] = yyyyMmDd.split('-').map(Number);
+      if (!y || !m || !d) return yyyyMmDd;
+      return new Date(y, m - 1, d).toLocaleDateString('en-IN', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+      });
+    }
+
+    function formatDisplayTime(hhMm) {
+      if (!hhMm) return '';
+      const [h, m] = hhMm.split(':').map(Number);
+      if (Number.isNaN(h) || Number.isNaN(m)) return hhMm;
+      const d = new Date();
+      d.setHours(h, m, 0, 0);
+      return d.toLocaleTimeString('en-IN', {
+        hour: 'numeric',
+        minute: '2-digit',
+        hour12: true,
+      }).toUpperCase();
+    }
+
+    // Open booking modal for all booking and package enquiry buttons
+    document.addEventListener('click', (event) => {
+      const target = event.target instanceof Element ? event.target.closest('a[data-booking-plan], a[data-track="click_whatsapp"]') : null;
+      if (!(target instanceof HTMLAnchorElement)) return;
+      if (target.hasAttribute('data-skip-modal')) return;
+
+      event.preventDefault();
+      triggerLocation = target.getAttribute('data-track-location') || 'page';
+      setDefaultDateTime();
+
+      const pkg = PACKAGE_LABELS[triggerLocation];
+      if (pkg) {
+        enquiryMode = pkg;
+        if (eyebrowEl) eyebrowEl.textContent = pkg.eyebrow;
+        if (titleEl) titleEl.textContent = pkg.title;
+        if (planFieldset) planFieldset.toggleAttribute('hidden', true);
+        if (playersInput instanceof HTMLInputElement) playersInput.value = '6';
+      } else {
+        enquiryMode = null;
+        if (eyebrowEl) eyebrowEl.textContent = 'Book a slot';
+        if (titleEl) titleEl.textContent = 'pick your time';
+        if (planFieldset) planFieldset.toggleAttribute('hidden', false);
+
+        const planId = target.getAttribute('data-booking-plan');
+        if (planId && planMap[planId]) {
+          const radio = form.querySelector(`input[name="plan"][value="${CSS.escape(planId)}"]`);
+          if (radio instanceof HTMLInputElement) radio.checked = true;
+        }
+      }
+
+      updateSummary();
+      dialog.showModal();
+    });
+
+    form.addEventListener('change', updateSummary);
+    form.addEventListener('input', updateSummary);
+    if (dateInput) dateInput.addEventListener('change', updateSummary);
+    if (timeInput) timeInput.addEventListener('change', updateSummary);
+    if (playersInput) playersInput.addEventListener('input', updateSummary);
+
+    if (waLink instanceof HTMLAnchorElement) {
+      waLink.addEventListener('click', () => {
+        updateSummary();
+        if (typeof window.swastikTrack === 'function') {
+          window.swastikTrack('click_whatsapp', `${triggerLocation}_modal`);
+        }
+        setTimeout(() => dialog.close(), 120);
+      });
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      updateSummary();
+      if (waLink instanceof HTMLAnchorElement) {
+        waLink.click();
+      }
+    });
+
+    dialog.addEventListener('close', () => {
+      dialog.returnValue = '';
+    });
+
+    // Light dismiss fallback for browsers lacking <dialog closedby>
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+      const outside = (e) => {
+        const r = dialog.getBoundingClientRect();
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      };
+      let pressedOutside = false;
+      dialog.addEventListener('pointerdown', (e) => { pressedOutside = outside(e); });
+      dialog.addEventListener('pointerup', (e) => {
+        if (pressedOutside && outside(e)) dialog.close();
+      });
+    }
+  })();
+</script>

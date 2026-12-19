@@ -1,0 +1,162 @@
+---
+import Icon from './Icon.astro';
+
+export interface GalleryItem {
+  src: string;
+  alt: string;
+  caption?: string;
+  width: number;
+  height: number;
+  placeholder?: boolean;
+}
+
+interface Props {
+  items: GalleryItem[];
+  lightboxId?: string;
+  eager?: boolean;
+}
+
+const { items, lightboxId = 'arena-lightbox', eager = false } = Astro.props;
+---
+
+<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" data-gallery-grid={lightboxId}>
+  {items.map((item, idx) => (
+    <button
+      type="button"
+      data-lightbox-open={lightboxId}
+      data-index={idx}
+      data-src={item.src}
+      data-alt={item.alt}
+      data-caption={item.caption || item.alt}
+      class="group arena-card relative block w-full cursor-pointer overflow-hidden p-0 text-left focus-visible:outline-2 focus-visible:outline-cyan"
+      aria-label={`Open photo ${idx + 1}: ${item.caption || item.alt}`}
+    >
+      <img
+        src={item.src}
+        alt={item.alt}
+        width={item.width}
+        height={item.height}
+        loading={eager ? 'eager' : 'lazy'}
+        decoding={eager ? 'sync' : 'async'}
+        class="aspect-[3/4] w-full object-cover object-center transition duration-300 group-hover:scale-[1.03]"
+      />
+      {item.caption && (
+        <span class="block border-t border-white/10 bg-surface-2 px-4 py-3 text-xs font-medium text-ink-muted">
+          {item.caption}
+        </span>
+      )}
+    </button>
+  ))}
+</div>
+
+<dialog id={lightboxId} closedby="any" aria-labelledby={`${lightboxId}-caption`}>
+  <div class="relative flex w-full max-w-5xl flex-col items-center rounded-2xl border border-white/15 bg-surface-2 p-3 shadow-2xl sm:p-4">
+    <div class="mb-3 flex w-full items-center justify-between gap-3">
+      <p id={`${lightboxId}-caption`} class="truncate text-sm font-medium text-ink">
+        Photo preview
+      </p>
+      <form method="dialog">
+        <button
+          type="submit"
+          autofocus
+          aria-label="Close photo preview"
+          class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-white/15 bg-surface text-ink hover:border-cyan hover:text-cyan"
+        >
+          <Icon name="close" class="h-5 w-5" />
+        </button>
+      </form>
+    </div>
+
+    <div class="relative w-full">
+      <img
+        data-lightbox-img
+        src=""
+        alt=""
+        width="1200"
+        height="800"
+        class="max-h-[70dvh] w-full rounded-xl object-contain bg-surface"
+      />
+    </div>
+
+    {items.length > 1 && (
+      <div class="mt-3 flex w-full items-center justify-between gap-3">
+        <button
+          type="button"
+          data-lightbox-prev
+          class="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-white/15 bg-surface px-4 text-sm font-medium text-ink hover:border-cyan hover:text-cyan"
+        >
+          <Icon name="chevron-left" class="h-4 w-4" />
+          <span>Previous</span>
+        </button>
+        <span data-lightbox-counter class="text-xs font-medium text-ink-muted">1 / {items.length}</span>
+        <button
+          type="button"
+          data-lightbox-next
+          class="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-white/15 bg-surface px-4 text-sm font-medium text-ink hover:border-cyan hover:text-cyan"
+        >
+          <span>Next</span>
+          <Icon name="chevron-right" class="h-4 w-4" />
+        </button>
+      </div>
+    )}
+  </div>
+</dialog>
+
+<script is:inline define:vars={{ lightboxId }}>
+  (() => {
+    const dialog = document.getElementById(lightboxId);
+    const grid = document.querySelector(`[data-gallery-grid="${lightboxId}"]`);
+    if (!(dialog instanceof HTMLDialogElement) || !grid) return;
+
+    const triggers = Array.from(grid.querySelectorAll(`[data-lightbox-open="${lightboxId}"]`));
+    const imgEl = dialog.querySelector('[data-lightbox-img]');
+    const captionEl = document.getElementById(`${lightboxId}-caption`);
+    const counterEl = dialog.querySelector('[data-lightbox-counter]');
+    const prevBtn = dialog.querySelector('[data-lightbox-prev]');
+    const nextBtn = dialog.querySelector('[data-lightbox-next]');
+    if (!imgEl || !captionEl || triggers.length === 0) return;
+
+    let current = 0;
+
+    function render(idx) {
+      current = (idx + triggers.length) % triggers.length;
+      const btn = triggers[current];
+      imgEl.src = btn.getAttribute('data-src') || '';
+      imgEl.alt = btn.getAttribute('data-alt') || '';
+      captionEl.textContent = btn.getAttribute('data-caption') || '';
+      if (counterEl) counterEl.textContent = `${current + 1} / ${triggers.length}`;
+    }
+
+    triggers.forEach((btn, idx) => {
+      btn.addEventListener('click', () => {
+        render(idx);
+        dialog.showModal();
+      });
+    });
+
+    if (prevBtn) prevBtn.addEventListener('click', () => render(current - 1));
+    if (nextBtn) nextBtn.addEventListener('click', () => render(current + 1));
+
+    dialog.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') render(current - 1);
+      if (e.key === 'ArrowRight') render(current + 1);
+    });
+
+    dialog.addEventListener('close', () => {
+      dialog.returnValue = '';
+    });
+
+    // Light dismiss fallback for browsers lacking <dialog closedby>
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+      const outside = (e) => {
+        const r = dialog.getBoundingClientRect();
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      };
+      let pressedOutside = false;
+      dialog.addEventListener('pointerdown', (e) => { pressedOutside = outside(e); });
+      dialog.addEventListener('pointerup', (e) => {
+        if (pressedOutside && outside(e)) dialog.close();
+      });
+    }
+  })();
+</script>

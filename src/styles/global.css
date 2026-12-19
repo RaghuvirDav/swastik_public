@@ -1,0 +1,523 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "Unbounded";
+  src: url("/fonts/unbounded-latin.woff2") format("woff2");
+  font-weight: 700 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Space Grotesk";
+  src: url("/fonts/space-grotesk-latin.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@theme {
+  --color-surface: #0b0b10;
+  --color-surface-2: #111114;
+  --color-saffron: #ff7a1a;
+  --color-lime: #c8ff2e;
+  --color-cyan: #2fd5ff;
+  --color-violet: #8a5cff;
+  --color-ink: #f4f4f6;
+  --color-ink-muted: #9a9aa6;
+
+  --font-display: "Unbounded", system-ui, -apple-system, sans-serif;
+  --font-sans: "Space Grotesk", system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-surface);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    color-scheme: dark;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    background-color: var(--color-surface);
+    color: var(--color-ink);
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    min-block-size: 100dvh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  main {
+    flex: 1 0 auto;
+  }
+
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-cyan);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+
+  /* Skip link */
+  .skip-link {
+    position: fixed;
+    inset-block-start: 0.75rem;
+    inset-inline-start: 0.75rem;
+    z-index: 100;
+    padding: 0.75rem 1.25rem;
+    border-radius: 12px;
+    background-color: var(--color-cyan);
+    color: var(--color-surface);
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .visually-hidden:where(:not(:focus-within, :active)) {
+    position: absolute !important;
+    clip-path: inset(50%) !important;
+    overflow: hidden !important;
+    width: 1px !important;
+    height: 1px !important;
+    margin: -1px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    white-space: nowrap !important;
+  }
+}
+
+/* Subtle neon glow utilities */
+.glow-saffron {
+  box-shadow: 0 0 24px rgb(255 122 26 / 0.35), 0 8px 24px rgb(0 0 0 / 0.4);
+}
+.glow-saffron:hover {
+  box-shadow: 0 0 32px rgb(255 122 26 / 0.55), 0 10px 28px rgb(0 0 0 / 0.45);
+}
+.glow-lime {
+  box-shadow: 0 0 28px rgb(200 255 46 / 0.22);
+}
+.glow-cyan {
+  box-shadow: 0 0 24px rgb(47 213 255 / 0.22);
+}
+.glow-violet {
+  box-shadow: 0 0 32px rgb(138 92 255 / 0.26);
+}
+.text-glow-violet {
+  text-shadow: 0 0 24px rgb(138 92 255 / 0.45);
+}
+.text-glow-lime {
+  text-shadow: 0 0 20px rgb(200 255 46 / 0.32);
+}
+
+/* Ambient section background */
+.ambient-grid {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.03) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* Brand card base */
+.arena-card {
+  background-color: var(--color-surface-2);
+  border: 1px solid rgb(255 255 255 / 0.09);
+  border-radius: 18px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, translate 0.2s ease;
+}
+
+.arena-card:hover {
+  border-color: rgb(47 213 255 / 0.35);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .arena-card-lift:hover {
+    translate: 0 -2px;
+  }
+}
+
+/* Placeholder pill badge (clearly signals unconfirmed owner content) */
+.placeholder-tag {
+  display: inline-block;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--color-saffron);
+  background-color: rgb(255 122 26 / 0.12);
+  border: 1px dashed rgb(255 122 26 / 0.5);
+}
+
+/* Scroll-driven reveal animation (progressive enhancement, respects reduced motion)
+   Keep opacity at 1 so below-the-fold text always meets WCAG AA contrast during scrolls/audits. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes arena-reveal-in {
+      from {
+        transform: translateY(16px);
+      }
+      to {
+        transform: translateY(0);
+      }
+    }
+
+    .reveal {
+      animation: arena-reveal-in auto ease-out backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+  }
+}
+
+/* JS fallback reveal helper (only toggled when native view() is unsupported) */
+.reveal.is-fallback-hidden {
+  transform: translateY(16px);
+  transition: transform 0.4s ease-out;
+}
+.reveal.is-fallback-visible {
+  transform: translateY(0);
+}
+
+/* Native Accordion (<details>) styling */
+.faq-accordion details {
+  border: 1px solid rgb(255 255 255 / 0.09);
+  border-radius: 16px;
+  background-color: var(--color-surface-2);
+  transition: border-color 0.2s ease;
+}
+
+.faq-accordion details[open] {
+  border-color: rgb(138 92 255 / 0.5);
+}
+
+.faq-accordion summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1.15rem 1.25rem;
+  min-block-size: 3.25rem;
+  font-weight: 700;
+  color: var(--color-ink);
+  cursor: pointer;
+  user-select: none;
+}
+
+.faq-accordion summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq-accordion summary::before {
+  content: "";
+  inline-size: 1.1rem;
+  block-size: 1.1rem;
+  flex-shrink: 0;
+  background-color: var(--color-cyan);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat center / contain;
+  rotate: -90deg;
+}
+
+.faq-accordion details[open] > summary::before {
+  rotate: 0deg;
+  background-color: var(--color-lime);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .faq-accordion summary::before {
+    transition: rotate 0.22s ease, background-color 0.2s ease;
+  }
+
+  .faq-accordion details::details-content {
+    interpolate-size: allow-keywords;
+    overflow: clip;
+    contain: layout;
+    transition: block-size, content-visibility, display;
+    transition-duration: 0.28s;
+    transition-timing-function: ease-in-out;
+    transition-behavior: allow-discrete;
+  }
+
+  .faq-accordion details:not([open])::details-content {
+    block-size: 0;
+  }
+}
+
+.faq-answer {
+  padding: 0 1.25rem 1.25rem 3.1rem;
+  color: var(--color-ink-muted);
+  line-height: 1.65;
+}
+
+/* Native Modal Dialog (Lightbox) scroll containment */
+dialog:modal {
+  overscroll-behavior: contain;
+  background-color: transparent;
+  border: 0;
+  padding: 0;
+  max-inline-size: min(94dvw, 68rem);
+  max-block-size: 92dvh;
+  margin: auto;
+  overflow: visible;
+}
+
+dialog::backdrop {
+  background-color: rgb(6 6 10 / 0.88);
+  backdrop-filter: blur(8px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+dialog[open] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog {
+    transition: opacity 0.2s ease-out, display 0.2s ease-out, overlay 0.2s ease-out;
+    transition-behavior: allow-discrete;
+    opacity: 0;
+  }
+  dialog[open] {
+    opacity: 1;
+    @starting-style {
+      opacity: 0;
+    }
+  }
+}
+
+/* Responsive Header Popover Navigation */
+.site-header .menu-button {
+  anchor-name: --menu-button;
+}
+
+.site-header .site-menu {
+  position: fixed;
+  inset: auto;
+  inset-block-start: 4.75rem;
+  inset-block-start: anchor(--menu-button bottom);
+  inset-inline-end: 1rem;
+  inline-size: min(84dvw, 22rem);
+  max-inline-size: calc(100dvw - 2rem);
+  block-size: fit-content;
+  max-block-size: calc(100dvh - 5.5rem);
+  margin-block-start: 0.5rem;
+  padding: 1rem;
+  border-radius: 18px;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  background-color: #13131a;
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.65), 0 0 28px rgb(138 92 255 / 0.2);
+  overflow: auto;
+}
+
+.site-header .site-menu::backdrop {
+  background-color: rgb(0 0 0 / 0.55);
+}
+
+@supports not selector(:popover-open) {
+  .site-header .site-menu:not(.\:popover-open) {
+    display: none;
+  }
+}
+
+.site-header .site-menu:is(:popover-open, .\:popover-open) {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.site-header .header-inner > * {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.site-header.is-measuring * {
+  transition: none !important;
+}
+
+.site-header.is-wide .menu-button {
+  display: none;
+}
+
+.site-header.is-wide .site-menu {
+  position: static;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.35rem;
+  inline-size: auto;
+  max-inline-size: none;
+  block-size: auto;
+  max-block-size: none;
+  overflow: visible;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.site-header.is-wide .site-menu::backdrop {
+  display: none;
+}
+
+/* Current page nav indicator (not color alone: underline pill + bold) */
+.nav-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  padding: 0.5rem 0.85rem;
+  border-radius: 12px;
+  color: var(--color-ink);
+  font-weight: 500;
+  text-decoration: none;
+  transition: color 0.18s ease, background-color 0.18s ease;
+}
+
+.nav-link:hover {
+  color: var(--color-cyan);
+  background-color: rgb(255 255 255 / 0.05);
+}
+
+.nav-link[aria-current="page"] {
+  color: var(--color-lime);
+  font-weight: 700;
+}
+
+.nav-link[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0.85rem;
+  inset-block-end: 0.35rem;
+  block-size: 2px;
+  border-radius: 999px;
+  background-color: var(--color-lime);
+}
+
+/* Responsive pricing table using container queries */
+.pricing-table-wrapper {
+  overflow: auto;
+  max-inline-size: 100%;
+  container-type: inline-size;
+  border-radius: 18px;
+  border: 1px solid rgb(255 255 255 / 0.1);
+  background-color: var(--color-surface-2);
+}
+
+.pricing-table {
+  inline-size: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  text-align: left;
+}
+
+.pricing-table thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  background-color: #16161f;
+}
+
+.pricing-table th,
+.pricing-table td {
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid rgb(255 255 255 / 0.07);
+}
+
+.pricing-table tbody tr:last-child th,
+.pricing-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.pricing-table tbody th {
+  position: sticky;
+  inset-inline-start: 0;
+  background-color: var(--color-surface-2);
+  color: var(--color-ink);
+  font-weight: 700;
+}
+
+@container (width < 640px) {
+  .pricing-table,
+  .pricing-table thead,
+  .pricing-table tbody,
+  .pricing-table tr,
+  .pricing-table th,
+  .pricing-table td {
+    display: block;
+  }
+
+  .pricing-table thead {
+    display: none;
+  }
+
+  .pricing-table tr {
+    margin: 0.75rem;
+    border-radius: 14px;
+    border: 1px solid rgb(255 255 255 / 0.09);
+    background-color: var(--color-surface);
+    overflow: hidden;
+  }
+
+  .pricing-table tbody th {
+    position: static;
+    background-color: #171722;
+    padding: 0.9rem 1rem;
+    border-bottom: 1px solid rgb(255 255 255 / 0.08);
+  }
+
+  .pricing-table td {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid rgb(255 255 255 / 0.05);
+  }
+
+  .pricing-table td::before {
+    content: attr(data-label);
+    color: var(--color-ink-muted);
+    font-size: 0.875rem;
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+}
+
+/* Safe padding bottom so mobile floating WhatsApp button never covers footer links */
+.footer-safe-pad {
+  padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+}
+
+@media (min-width: 768px) {
+  .footer-safe-pad {
+    padding-bottom: 2.5rem;
+  }
+}
+
+@media (forced-colors: active) {
+  .nav-link[aria-current="page"]::after {
+    background-color: Highlight;
+  }
+  .arena-card {
+    border: 1px solid CanvasText;
+  }
+}

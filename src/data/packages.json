@@ -1,0 +1,28 @@
+{
+  "enabled": true,
+  "heading": "Packages & events",
+  "subheading": "Bring your crew, celebrate a birthday, or settle a rivalry in a dedicated group slot.",
+  "items": [
+    {
+      "id": "birthday-parties",
+      "title": "Birthday parties",
+      "description": "Book multiple PS5 stations for your squad's celebration. Custom durations and setups available on request.",
+      "accent": "saffron",
+      "whatsappMessage": "Hi Swastik Arena! I'd like to enquire about booking a birthday party."
+    },
+    {
+      "id": "group-bookings",
+      "title": "College & office group bookings",
+      "description": "Plan a casual hangout, batch meet-up, or team break right on CG Road, Navrangpura.",
+      "accent": "cyan",
+      "whatsappMessage": "Hi Swastik Arena! I'd like to enquire about a college/office group booking."
+    },
+    {
+      "id": "weekend-tournaments",
+      "title": "Weekend tournaments",
+      "description": "Knockout brackets and friendly league nights for your favourite multiplayer titles.",
+      "accent": "lime",
+      "whatsappMessage": "Hi Swastik Arena! I'd like details about upcoming weekend tournaments or hosting one."
+    }
+  ]
+}

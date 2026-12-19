@@ -1,0 +1,74 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import business from '../data/business.json';
+---
+
+<BaseLayout
+  title="Privacy Policy | Swastik Arena"
+  description="Privacy policy for Swastik Arena PS5 gaming café website in Ahmedabad — analytics, booking enquiries via WhatsApp or phone, and contact details."
+>
+  <section class="ambient-grid border-b border-white/10 py-14 sm:py-16">
+    <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+      <p class="font-display text-xs font-bold uppercase tracking-widest text-cyan">Legal</p>
+      <h1 class="mt-2 font-display text-3xl font-extrabold lowercase text-ink sm:text-4xl">
+        privacy policy
+      </h1>
+      <p class="mt-3 text-sm text-ink-muted">
+        Last updated: [[LAST UPDATED DATE]]
+      </p>
+    </div>
+  </section>
+
+  <section class="py-12 sm:py-16">
+    <div class="mx-auto max-w-3xl space-y-8 px-4 text-sm leading-relaxed text-ink-muted sm:px-6 sm:text-base lg:px-8">
+      <div class="arena-card p-6">
+        <h2 class="font-display text-lg font-bold lowercase text-ink">who we are</h2>
+        <p class="mt-3">
+          This website is operated by <strong class="text-ink">{business.name}</strong> (legal entity:{' '}
+          <span class="placeholder-tag">{business.legalName}</span>), located at{' '}
+          {business.address.full}.
+        </p>
+      </div>
+
+      <div>
+        <h2 class="font-display text-lg font-bold lowercase text-ink">what information this site collects</h2>
+        <p class="mt-3">
+          This is a static informational website with no user accounts, login system, or on-site database.
+          When configured by the owner, we use Google Analytics 4 and Google Ads conversion tracking to
+          understand aggregate website visits and clicks on booking actions (such as WhatsApp, call, or
+          directions links). Campaign UTM parameters may be held temporarily in your browser's session
+          storage so ad attribution works accurately.
+        </p>
+      </div>
+
+      <div>
+        <h2 class="font-display text-lg font-bold lowercase text-ink">whatsapp & phone enquiries</h2>
+        <p class="mt-3">
+          When you use the enquiry form on our Contact page, the form does not send your data to our server.
+          It simply opens WhatsApp on your device with a pre-filled message containing your name, preferred
+          date, time, and number of players. Information you choose to send via WhatsApp or phone is used
+          solely to respond to your booking enquiry and coordinate your visit.
+        </p>
+      </div>
+
+      <div>
+        <h2 class="font-display text-lg font-bold lowercase text-ink">third-party embeds</h2>
+        <p class="mt-3">
+          Our Location & Hours sections embed a Google Map so you can find Emerald building on CG Road.
+          Interactions with Google Maps, WhatsApp, or Instagram are governed by those services' respective
+          privacy policies.
+        </p>
+      </div>
+
+      <div>
+        <h2 class="font-display text-lg font-bold lowercase text-ink">questions about your privacy</h2>
+        <p class="mt-3">
+          If you have any questions about this privacy policy or would like to contact us regarding any
+          enquiry details you shared over WhatsApp or phone, reach us at{' '}
+          <span class="text-ink">{business.phone.display}</span> or visit us at{' '}
+          {business.address.full}.
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

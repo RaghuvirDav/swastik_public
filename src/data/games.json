@@ -1,0 +1,90 @@
+{
+  "note": "Replace placeholder game entries below with the exact PS5 games available at Swastik Arena. Do not add copyrighted box art.",
+  "genres": ["Football", "Racing", "Fighting", "Action", "Party"],
+  "games": [
+    {
+      "name": "[[GAME 1]]",
+      "genre": "Football",
+      "players": "[[PLAYERS]]",
+      "tags": ["Local multiplayer"],
+      "featured": true
+    },
+    {
+      "name": "[[GAME 2]]",
+      "genre": "Football",
+      "players": "[[PLAYERS]]",
+      "tags": ["Local multiplayer", "Online"],
+      "featured": true
+    },
+    {
+      "name": "[[GAME 3]]",
+      "genre": "Racing",
+      "players": "[[PLAYERS]]",
+      "tags": ["Local multiplayer"],
+      "featured": true
+    },
+    {
+      "name": "[[GAME 4]]",
+      "genre": "Racing",
+      "players": "[[PLAYERS]]",
+      "tags": ["Online"],
+      "featured": true
+    },
+    {
+      "name": "[[GAME 5]]",
+      "genre": "Fighting",
+      "players": "[[PLAYERS]]",
+      "tags": ["Local multiplayer"],
+      "featured": true
+    },
+    {
+      "name": "[[GAME 6]]",
+      "genre": "Fighting",
+      "players": "[[PLAYERS]]",
+      "tags": ["Local multiplayer"],
+      "featured": true
+    },
+    {
+      "name": "[[GAME 7]]",
+      "genre": "Action",
+      "players": "[[PLAYERS]]",
+      "tags": ["[[TAG]]"],
+      "featured": true
+    },
+    {
+      "name": "GTA VI",
+      "genre": "Action",
+      "players": "1 player",
+      "tags": ["₹220/hr"],
+      "featured": true
+    },
+    {
+      "name": "[[GAME 9]]",
+      "genre": "Party",
+      "players": "[[PLAYERS]]",
+      "tags": ["Local multiplayer"],
+      "featured": true
+    },
+    {
+      "name": "[[GAME 10]]",
+      "genre": "Party",
+      "players": "[[PLAYERS]]",
+      "tags": ["Local multiplayer"],
+      "featured": true
+    },
+    {
+      "name": "[[GAME 11]]",
+      "genre": "Action",
+      "players": "[[PLAYERS]]",
+      "tags": ["Online"],
+      "featured": false
+    },
+    {
+      "name": "[[GAME 12]]",
+      "genre": "Party",
+      "players": "[[PLAYERS]]",
+      "tags": ["Local multiplayer", "New"],
+      "featured": false
+    }
+  ]
+}

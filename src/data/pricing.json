@@ -1,0 +1,111 @@
+{
+  "currency": "INR",
+  "currencySymbol": "₹",
+  "note": "Single player ₹150/hr · Multiplayer ₹120/player/hr · GTA VI ₹220/hr",
+  "showWeekendRates": false,
+  "showHappyHour": false,
+  "happyHour": {
+    "title": "Happy Hour",
+    "window": "[[HAPPY HOUR WINDOW]]",
+    "price": "[[PRICE]]",
+    "notes": "[[HAPPY HOUR NOTES]]"
+  },
+  "plans": [
+    {
+      "id": "single-player",
+      "name": "Single Player",
+      "rate": 150,
+      "perPlayer": false,
+      "priceDisplay": "₹150",
+      "unit": "per hour",
+      "rateLabel": "₹150/hr"
+    },
+    {
+      "id": "multiplayer",
+      "name": "Multiplayer",
+      "rate": 120,
+      "perPlayer": true,
+      "priceDisplay": "₹120",
+      "unit": "per player / hr",
+      "rateLabel": "₹120/player/hr"
+    },
+    {
+      "id": "gta-vi",
+      "name": "GTA VI",
+      "rate": 220,
+      "perPlayer": false,
+      "priceDisplay": "₹220",
+      "unit": "per hour",
+      "rateLabel": "₹220/hr"
+    }
+  ],
+  "featured": [
+    {
+      "id": "single-player",
+      "name": "Single Player",
+      "duration": "Per hour",
+      "price": "₹150",
+      "unit": "per hour",
+      "description": "All single-player PS5 games (excluding GTA VI) on a 55-inch 4K TV station.",
+      "accent": "cyan",
+      "highlight": false,
+      "whatsappMessage": "Hi Swastik Arena! I'd like to book a Single Player PS5 session (₹150/hr)."
+    },
+    {
+      "id": "multiplayer",
+      "name": "Multiplayer",
+      "duration": "Per player",
+      "price": "₹120",
+      "unit": "per player / hr",
+      "description": "Bring your squad for local versus & co-op matches. Charged per player per hour.",
+      "accent": "lime",
+      "highlight": true,
+      "whatsappMessage": "Hi Swastik Arena! I'd like to book a Multiplayer PS5 session (₹120/player/hr)."
+    },
+    {
+      "id": "gta-vi",
+      "name": "GTA VI",
+      "duration": "Per hour",
+      "price": "₹220",
+      "unit": "per hour",
+      "description": "Dedicated hourly rate for GTA VI on a 55-inch 4K screen with AC & bean bags.",
+      "accent": "saffron",
+      "highlight": false,
+      "whatsappMessage": "Hi Swastik Arena! I'd like to book a GTA VI session (₹220/hr)."
+    }
+  ],
+  "rates": [
+    {
+      "plan": "Single Player (all games except GTA VI)",
+      "duration": "1 hour",
+      "weekdayPrice": "₹150",
+      "weekendPrice": "₹150",
+      "notes": "Per station, per hour."
+    },
+    {
+      "plan": "Multiplayer",
+      "duration": "1 hour",
+      "weekdayPrice": "₹120",
+      "weekendPrice": "₹120",
+      "notes": "Per player, per hour."
+    },
+    {
+      "plan": "GTA VI",
+      "duration": "1 hour",
+      "weekdayPrice": "₹220",
+      "weekendPrice": "₹220",
+      "notes": "Per station, per hour."
+    },
+    {
+      "plan": "Group / Party Package",
+      "duration": "Custom",
+      "weekdayPrice": "Custom quote",
+      "weekendPrice": "Custom quote",
+      "notes": "Message on WhatsApp for birthday parties or squad bookings."
+    }
+  ],
+  "footerNotes": [
+    "All prices are in Indian Rupees (₹).",
+    "For birthday parties, tournaments, or extended group slots, message us on WhatsApp."
+  ]
+}

@@ -1,0 +1,35 @@
+---
+import faqData from '../data/faq.json';
+
+interface Props {
+  headingId?: string;
+}
+
+const { headingId = 'faq-heading' } = Astro.props;
+---
+
+<section class="faq-accordion" aria-labelledby={headingId}>
+  <div class="space-y-3">
+    {faqData.items.map((item) => (
+      <details>
+        <summary>{item.question}</summary>
+        <div class="faq-answer">
+          <p>
+            {item.answer}
+            {item.linkHref && item.linkLabel && (
+              <>
+                {' '}
+                <a
+                  href={item.linkHref}
+                  class="font-semibold text-cyan underline underline-offset-4 hover:text-lime"
+                >
+                  {item.linkLabel}
+                </a>
+              </>
+            )}
+          </p>
+        </div>
+      </details>
+    ))}
+  </div>
+</section>
