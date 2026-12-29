@@ -91,7 +91,7 @@ const plans = pricing.plans;
 
         <div>
           <label for="modal-time" class="block text-sm font-semibold text-ink">
-            Start time <span class="text-xs font-normal text-ink-muted">(11 AM – 1 AM)</span>
+            Start time <span class="text-xs font-normal text-ink-muted">(11 AM – 12 AM)</span>
           </label>
           <input
             id="modal-time"
@@ -108,7 +108,7 @@ const plans = pricing.plans;
         id="modal-slot-status"
         class="rounded-xl border border-white/10 bg-surface px-3.5 py-2 text-xs text-ink-muted"
       >
-        All 3 PS5 stations open 11:00 AM – 1:00 AM daily.
+        Open 11:00 AM – 1:00 AM daily ({TOTAL_STATIONS_DEFAULT} PS5 stations). Last 1h start: 12:00 AM.
       </div>
 
       <!-- Duration chips & Players -->
@@ -117,7 +117,7 @@ const plans = pricing.plans;
           <span class="block text-sm font-semibold text-ink" id="modal-duration-label">Duration</span>
           <div class="mt-1.5 grid grid-cols-4 gap-1.5" role="radiogroup" aria-labelledby="modal-duration-label">
             {[1, 2, 3, 4].map((hrs) => (
-              <label class="flex min-h-[44px] cursor-pointer items-center justify-center rounded-xl border border-white/15 bg-surface text-xs font-bold text-ink transition has-[:checked]:border-cyan has-[:checked]:bg-cyan has-[:checked]:text-surface">
+              <label class="flex min-h-[44px] cursor-pointer items-center justify-center rounded-xl border border-white/15 bg-surface text-xs font-bold text-ink transition has-[:checked]:border-cyan has-[:checked]:bg-cyan has-[:checked]:text-surface has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-35">
                 <input
                   type="radio"
                   name="duration"
@@ -129,6 +129,7 @@ const plans = pricing.plans;
               </label>
             ))}
           </div>
+          <p id="modal-duration-hint" class="mt-1 text-xs text-ink-muted">Sessions end by 1:00 AM closing.</p>
         </div>
 
         <div>
@@ -289,6 +290,7 @@ const plans = pricing.plans;
     const honeypotInput = document.getElementById('modal-website');
     const eyebrowEl = document.getElementById('booking-modal-eyebrow');
     const titleEl = document.getElementById('booking-modal-title');
+    const durationHint = document.getElementById('modal-duration-hint');
     const planFieldset = document.getElementById('booking-plan-fieldset');
     const estimateLabelEl = document.getElementById('modal-estimate-label');
     const estimateEl = document.getElementById('modal-estimate');
@@ -301,6 +303,11 @@ const plans = pricing.plans;
     let enquiryMode = null;
     let totalStations = TOTAL_STATIONS_DEFAULT;
     let daySlots = {}; // { "17:00": count }
+    let isSubmitting = false;
+
+    const OPEN_MIN = 11 * 60; // 11:00 AM
+    const LAST_START_MIN = 24 * 60; // 12:00 AM (1h min before 1:00 AM close)
+    const CLOSE_MIN = 25 * 60; // 1:00 AM next day
 
     const PACKAGE_LABELS = {
       'package_birthday-parties': {
@@ -322,10 +329,74 @@ const plans = pricing.plans;
 
     const pad = (n) => String(n).padStart(2, '0');
 
+    function getOperatingInfo(rawTime) {
+      if (!rawTime || !rawTime.includes(':')) {
+        return { valid: false, maxHours: 0, reason: 'missing' };
+      }
+      const [h, m] = rawTime.split(':').map(Number);
+      if (Number.isNaN(h) || Number.isNaN(m)) {
+        return { valid: false, maxHours: 0, reason: 'invalid' };
+      }
+      const raw = h * 60 + m;
+      const opStart = raw < OPEN_MIN ? raw + 1440 : raw;
+      if (opStart < OPEN_MIN || opStart > LAST_START_MIN) {
+        return { valid: false, maxHours: 0, reason: 'hours' };
+      }
+      const maxHours = Math.min(4, Math.floor((CLOSE_MIN - opStart) / 60));
+      return { valid: maxHours >= 1, maxHours, opStart, reason: '' };
+    }
+
+    function syncDurationLimits(rawTime) {
+      const info = getOperatingInfo(rawTime);
+      const radios = Array.from(form.querySelectorAll('input[name="duration"]')).filter(
+        (el) => el instanceof HTMLInputElement
+      );
+      if (!info.valid) {
+        for (const r of radios) r.disabled = true;
+        if (durationHint) durationHint.textContent = 'Open 11:00 AM – 1:00 AM (last 1h start: 12:00 AM).';
+        return info;
+      }
+      let checkedValid = false;
+      for (const r of radios) {
+        const hrs = Number(r.value) || 1;
+        r.disabled = hrs > info.maxHours;
+        if (r.checked && !r.disabled) checkedValid = true;
+      }
+      if (!checkedValid) {
+        const fallback = radios.filter((r) => !r.disabled).pop();
+        if (fallback) fallback.checked = true;
+      }
+      if (durationHint) {
+        durationHint.textContent =
+          info.maxHours < 4
+            ? `Max ${info.maxHours}h from ${formatDisplayTime(rawTime)} (closes 1:00 AM).`
+            : 'Sessions end by 1:00 AM closing.';
+      }
+      return info;
+    }
+
+    function getPeakUsed(rawTime, hours) {
+      const [h, m] = rawTime.split(':').map(Number);
+      const startMins = h * 60 + m;
+      const endMins = startMins + Math.max(30, Math.round(hours * 60));
+      let peakUsed = 0;
+      for (let t = Math.floor(startMins / 30) * 30; t < endMins; t += 30) {
+        const wrapped = ((t % 1440) + 1440) % 1440;
+        const key = `${pad(Math.floor(wrapped / 60))}:${pad(wrapped % 60)}`;
+        peakUsed = Math.max(peakUsed, Number(daySlots[key] || 0));
+      }
+      return peakUsed;
+    }
+
     function setDefaultDateTime() {
       const now = new Date();
       const next = new Date(now.getTime());
       next.setMinutes(now.getMinutes() < 30 ? 30 : 60, 0, 0);
+      const roundedMins = next.getHours() * 60 + next.getMinutes();
+      // If rounded time is after 12:00 AM (00:01..10:59), default to 11:00 AM today
+      if (roundedMins > 0 && roundedMins < OPEN_MIN) {
+        next.setHours(11, 0, 0, 0);
+      }
       if (dateInput instanceof HTMLInputElement && !dateInput.value) {
         dateInput.value = `${next.getFullYear()}-${pad(next.getMonth() + 1)}-${pad(next.getDate())}`;
       }
@@ -415,45 +486,50 @@ const plans = pricing.plans;
     function updateSlotStatus() {
       if (!slotStatusEl) return;
       const rawTime = timeInput instanceof HTMLInputElement ? timeInput.value : '';
+      const info = syncDurationLimits(rawTime);
+      const setSubmitState = (disabled, label) => {
+        if (submitBtn instanceof HTMLButtonElement && !isSubmitting) {
+          submitBtn.disabled = disabled;
+          submitBtn.textContent = label;
+        }
+      };
+
       if (!rawTime) {
-        slotStatusEl.textContent = `Open 11:00 AM – 1:00 AM daily (${totalStations} stations).`;
+        slotStatusEl.textContent = `Open 11:00 AM – 1:00 AM daily (${totalStations} stations). Last 1h start: 12:00 AM.`;
         slotStatusEl.className = 'rounded-xl border border-white/10 bg-surface px-3.5 py-2 text-xs text-ink-muted';
+        setSubmitState(false, 'Confirm Online Booking');
         return;
       }
-      const hours = getSelectedDuration();
-      const [h, m] = rawTime.split(':').map(Number);
-      const startMins = h * 60 + m;
-      const endMins = startMins + Math.max(30, Math.round(hours * 60));
-      let peakUsed = 0;
-      for (let t = Math.floor(startMins / 30) * 30; t < endMins; t += 30) {
-        const wrapped = ((t % 1440) + 1440) % 1440;
-        const key = `${pad(Math.floor(wrapped / 60))}:${pad(wrapped % 60)}`;
-        peakUsed = Math.max(peakUsed, Number(daySlots[key] || 0));
+      if (!info.valid) {
+        slotStatusEl.textContent =
+          'We are open 11:00 AM – 1:00 AM. Pick a start time between 11:00 AM and 12:00 AM so your session ends by closing.';
+        slotStatusEl.className = 'rounded-xl border border-saffron/50 bg-saffron/10 px-3.5 py-2 text-xs font-medium text-saffron';
+        setSubmitState(true, 'Outside Opening Hours');
+        return;
       }
+
+      const hours = Math.min(getSelectedDuration(), info.maxHours);
+      const peakUsed = getPeakUsed(rawTime, hours);
       const left = Math.max(0, totalStations - peakUsed);
 
       if (peakUsed >= totalStations) {
-        slotStatusEl.textContent = `Full for ${hours}h at ${formatDisplayTime(rawTime)} (${peakUsed}/${totalStations} booked). Pick another time or submit to join the waitlist.`;
+        slotStatusEl.textContent = `Full for ${hours}h at ${formatDisplayTime(rawTime)} (${peakUsed}/${totalStations} booked). Pick another time or message us on WhatsApp.`;
         slotStatusEl.className = 'rounded-xl border border-saffron/50 bg-saffron/10 px-3.5 py-2 text-xs font-medium text-saffron';
-        if (submitBtn instanceof HTMLButtonElement && !submitBtn.disabled) {
-          submitBtn.textContent = 'Join Waitlist';
-        }
+        setSubmitState(true, 'Slot Full — Pick Another Time');
       } else if (left === 1) {
         slotStatusEl.textContent = `Only 1 of ${totalStations} stations left for ${formatDisplayTime(rawTime)} (${hours}h).`;
         slotStatusEl.className = 'rounded-xl border border-cyan/45 bg-cyan/10 px-3.5 py-2 text-xs font-medium text-cyan';
-        if (submitBtn instanceof HTMLButtonElement && !submitBtn.disabled) {
-          submitBtn.textContent = 'Confirm Online Booking';
-        }
+        setSubmitState(false, 'Confirm Online Booking');
       } else {
         slotStatusEl.textContent = `${left} of ${totalStations} stations available for ${formatDisplayTime(rawTime)} (${hours}h).`;
         slotStatusEl.className = 'rounded-xl border border-lime/35 bg-lime/10 px-3.5 py-2 text-xs font-medium text-lime';
-        if (submitBtn instanceof HTMLButtonElement && !submitBtn.disabled) {
-          submitBtn.textContent = 'Confirm Online Booking';
-        }
+        setSubmitState(false, 'Confirm Online Booking');
       }
     }
 
     function updateSummary() {
+      const rawTime = timeInput instanceof HTMLInputElement ? timeInput.value : '';
+      syncDurationLimits(rawTime);
       const hours = getSelectedDuration();
       const hrLabel = hours === 1 ? '1 hr' : `${hours} hrs`;
       let summary;
@@ -590,40 +666,61 @@ const plans = pricing.plans;
       }
 
       const { plan, hours, players, total } = updateSummary();
-      const nowMs = Date.now();
-      const planId = plan ? plan.id : 'group';
-      const planName = plan ? plan.name : 'Group / Party';
-      const noteValue = enquiryMode ? `${enquiryMode.intro}${notesRaw ? ' — ' + notesRaw : ''}`.slice(0, 300) : notesRaw.slice(0, 300);
+      const opInfo = getOperatingInfo(rawTime);
+      if (!opInfo.valid || hours > opInfo.maxHours) {
+        if (errorEl) {
+          errorEl.textContent = 'Please pick a start time between 11:00 AM and 12:00 AM so your session finishes by 1:00 AM closing.';
+          errorEl.hidden = false;
+        }
+        return;
+      }
 
-      const numVal = (n) => (Number.isInteger(n) ? { integerValue: String(n) } : { doubleValue: n });
-      const docIdReq = `web-${nowMs}-${Math.random().toString(36).slice(2, 8)}`;
-
-      const payload = {
-        fields: {
-          customerName: { stringValue: customerName },
-          customerPhone: { stringValue: customerPhone },
-          planId: { stringValue: planId },
-          planName: { stringValue: planName },
-          dateKey: { stringValue: rawDate },
-          time: { stringValue: rawTime },
-          durationHours: numVal(hours),
-          players: { integerValue: String(players) },
-          estimatedAmount: numVal(total),
-          stationId: { nullValue: null },
-          status: { stringValue: 'pending' },
-          notes: { stringValue: noteValue },
-          createdAt: { integerValue: String(nowMs) },
-          updatedAt: { integerValue: String(nowMs) },
-          updatedBy: { stringValue: 'public_web' },
-        },
-      };
-
+      isSubmitting = true;
       if (submitBtn instanceof HTMLButtonElement) {
         submitBtn.disabled = true;
-        submitBtn.textContent = 'Submitting booking...';
+        submitBtn.textContent = 'Checking slot & booking...';
       }
 
       try {
+        // Fresh availability check before saving to prevent double-booking
+        await fetchDateSlots(rawDate);
+        const peakUsed = getPeakUsed(rawTime, hours);
+        if (peakUsed >= totalStations) {
+          if (errorEl) {
+            errorEl.textContent = `All ${totalStations} stations are booked for ${hours}h at ${formatDisplayTime(rawTime)}. Please pick another time or message us on WhatsApp.`;
+            errorEl.hidden = false;
+          }
+          return;
+        }
+
+        const nowMs = Date.now();
+        const planId = plan ? plan.id : 'group';
+        const planName = plan ? plan.name : 'Group / Party';
+        const noteValue = enquiryMode ? `${enquiryMode.intro}${notesRaw ? ' — ' + notesRaw : ''}`.slice(0, 300) : notesRaw.slice(0, 300);
+
+        const numVal = (n) => (Number.isInteger(n) ? { integerValue: String(n) } : { doubleValue: n });
+        const docIdReq = `web-${nowMs}-${Math.random().toString(36).slice(2, 8)}`;
+
+        const payload = {
+          fields: {
+            customerName: { stringValue: customerName },
+            customerPhone: { stringValue: customerPhone },
+            planId: { stringValue: planId },
+            planName: { stringValue: planName },
+            dateKey: { stringValue: rawDate },
+            time: { stringValue: rawTime },
+            durationHours: numVal(hours),
+            players: { integerValue: String(players) },
+            estimatedAmount: numVal(total),
+            stationId: { nullValue: null },
+            status: { stringValue: 'pending' },
+            notes: { stringValue: noteValue },
+            createdAt: { integerValue: String(nowMs) },
+            updatedAt: { integerValue: String(nowMs) },
+            updatedBy: { stringValue: 'public_web' },
+          },
+        };
+
         const res = await fetch(`${FIRESTORE_BASE_URL}/bookings?documentId=${encodeURIComponent(docIdReq)}`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -674,10 +771,8 @@ const plans = pricing.plans;
           errorEl.hidden = false;
         }
       } finally {
-        if (submitBtn instanceof HTMLButtonElement) {
-          submitBtn.disabled = false;
-          submitBtn.textContent = 'Confirm Online Booking';
-        }
+        isSubmitting = false;
+        updateSlotStatus();
       }
     });
 

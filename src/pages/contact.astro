@@ -4,7 +4,7 @@ import Icon from '../components/Icon.astro';
 import MapEmbed from '../components/MapEmbed.astro';
 import business from '../data/business.json';
 import pricing from '../data/pricing.json';
-import { FIRESTORE_BASE_URL } from '../lib/bookingApi';
+import { FIRESTORE_BASE_URL, TOTAL_STATIONS_DEFAULT } from '../lib/bookingApi';
 import {
   getCallUrl,
   getDirectionsUrl,
@@ -44,7 +44,16 @@ const plans = pricing.plans;
       <div class="grid gap-8 lg:grid-cols-2">
         <!-- Direct Online Booking form -->
         <div class="arena-card p-6 sm:p-8">
-          <h2 class="font-display text-xl font-bold lowercase text-ink">book online</h2>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="font-display text-xl font-bold lowercase text-ink">book online</h2>
+            <span
+              id="enquiry-live-badge"
+              class="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-surface px-2.5 py-0.5 text-[11px] font-semibold text-ink-muted"
+            >
+              <span aria-hidden="true" class="h-1.5 w-1.5 rounded-full bg-cyan"></span>
+              Checking live slots...
+            </span>
+          </div>
           <p class="mt-2 text-sm text-ink-muted">
             Reserve your PS5 slot directly — it goes straight to our live café desk. Pay at the café.
           </p>
@@ -127,7 +136,7 @@ const plans = pricing.plans;
 
               <div>
                 <label for="enquiry-time" class="block text-sm font-semibold text-ink">
-                  Start time
+                  Start time <span class="text-xs font-normal text-ink-muted">(11 AM – 12 AM)</span>
                 </label>
                 <input
                   id="enquiry-time"
@@ -137,6 +146,13 @@ const plans = pricing.plans;
                   class="mt-1.5 min-h-[48px] w-full rounded-xl border border-white/15 bg-surface px-4 py-2.5 text-sm text-ink focus:border-cyan"
                 />
               </div>
+            </div>
+
+            <div
+              id="enquiry-slot-status"
+              class="rounded-xl border border-white/10 bg-surface px-3.5 py-2 text-xs text-ink-muted"
+            >
+              Open 11:00 AM – 1:00 AM daily ({TOTAL_STATIONS_DEFAULT} PS5 stations). Last 1h start: 12:00 AM.
             </div>
 
             <div class="grid gap-4 sm:grid-cols-2">
@@ -154,6 +170,7 @@ const plans = pricing.plans;
                   <option value="3">3 hours</option>
                   <option value="4">4 hours</option>
                 </select>
+                <p id="enquiry-duration-hint" class="mt-1 text-xs text-ink-muted">Sessions end by 1:00 AM closing.</p>
               </div>
 
               <div>
@@ -273,14 +290,17 @@ const plans = pricing.plans;
     </div>
   </section>
 
-  <script is:inline define:vars={{ plans, waDigits, waPlaceholder, FIRESTORE_BASE_URL }}>
+  <script is:inline define:vars={{ plans, waDigits, waPlaceholder, FIRESTORE_BASE_URL, TOTAL_STATIONS_DEFAULT }}>
     (() => {
       const form = document.getElementById('whatsapp-enquiry-form');
       const status = document.getElementById('enquiry-status');
       const submitBtn = document.getElementById('enquiry-submit-btn');
+      const liveBadge = document.getElementById('enquiry-live-badge');
+      const slotStatusEl = document.getElementById('enquiry-slot-status');
       const dateInput = document.getElementById('enquiry-date');
       const timeInput = document.getElementById('enquiry-time');
       const durationInput = document.getElementById('enquiry-duration');
+      const durationHint = document.getElementById('enquiry-duration-hint');
       const playersInput = document.getElementById('enquiry-players');
       const playersHint = document.getElementById('enquiry-players-hint');
       const estimateEl = document.getElementById('enquiry-estimate');
@@ -289,17 +309,162 @@ const plans = pricing.plans;
       if (!(form instanceof HTMLFormElement)) return;
 
       const planMap = Object.fromEntries(plans.map((p) => [p.id, p]));
+      const OPEN_MIN = 11 * 60;
+      const LAST_START_MIN = 24 * 60;
+      const CLOSE_MIN = 25 * 60;
+      let totalStations = TOTAL_STATIONS_DEFAULT;
+      let daySlots = {};
+      let isSubmitting = false;
 
-      // Default date and time to the next rounded half-hour in local time
+      // Default date and time to the next rounded half-hour within 11:00 AM – 12:00 AM
       const now = new Date();
       const next = new Date(now.getTime());
       next.setMinutes(now.getMinutes() < 30 ? 30 : 60, 0, 0);
+      const roundedMins = next.getHours() * 60 + next.getMinutes();
+      if (roundedMins > 0 && roundedMins < OPEN_MIN) {
+        next.setHours(11, 0, 0, 0);
+      }
       const pad = (n) => String(n).padStart(2, '0');
       if (dateInput instanceof HTMLInputElement && !dateInput.value) {
         dateInput.value = `${next.getFullYear()}-${pad(next.getMonth() + 1)}-${pad(next.getDate())}`;
       }
       if (timeInput instanceof HTMLInputElement && !timeInput.value) {
         timeInput.value = `${pad(next.getHours())}:${pad(next.getMinutes())}`;
+      }
+
+      function getOperatingInfo(rawTime) {
+        if (!rawTime || !rawTime.includes(':')) return { valid: false, maxHours: 0 };
+        const [h, m] = rawTime.split(':').map(Number);
+        if (Number.isNaN(h) || Number.isNaN(m)) return { valid: false, maxHours: 0 };
+        const raw = h * 60 + m;
+        const opStart = raw < OPEN_MIN ? raw + 1440 : raw;
+        if (opStart < OPEN_MIN || opStart > LAST_START_MIN) return { valid: false, maxHours: 0 };
+        const maxHours = Math.min(4, Math.floor((CLOSE_MIN - opStart) / 60));
+        return { valid: maxHours >= 1, maxHours };
+      }
+
+      function syncDurationLimits(rawTime) {
+        const info = getOperatingInfo(rawTime);
+        if (!(durationInput instanceof HTMLSelectElement)) return info;
+        const opts = Array.from(durationInput.options);
+        if (!info.valid) {
+          for (const opt of opts) opt.disabled = true;
+          if (durationHint) durationHint.textContent = 'Open 11:00 AM – 1:00 AM (last 1h start: 12:00 AM).';
+          return info;
+        }
+        for (const opt of opts) {
+          opt.disabled = (Number(opt.value) || 1) > info.maxHours;
+        }
+        if ((Number(durationInput.value) || 1) > info.maxHours) {
+          durationInput.value = String(info.maxHours);
+        }
+        if (durationHint) {
+          durationHint.textContent =
+            info.maxHours < 4
+              ? `Max ${info.maxHours}h from ${formatDisplayTime(rawTime)} (closes 1:00 AM).`
+              : 'Sessions end by 1:00 AM closing.';
+        }
+        return info;
+      }
+
+      function getPeakUsed(rawTime, hours) {
+        const [h, m] = rawTime.split(':').map(Number);
+        const startMins = h * 60 + m;
+        const endMins = startMins + Math.max(30, Math.round(hours * 60));
+        let peakUsed = 0;
+        for (let t = Math.floor(startMins / 30) * 30; t < endMins; t += 30) {
+          const wrapped = ((t % 1440) + 1440) % 1440;
+          const key = `${pad(Math.floor(wrapped / 60))}:${pad(wrapped % 60)}`;
+          peakUsed = Math.max(peakUsed, Number(daySlots[key] || 0));
+        }
+        return peakUsed;
+      }
+
+      async function fetchLiveAvailability() {
+        try {
+          const res = await fetch(`${FIRESTORE_BASE_URL}/availability/live`);
+          if (!res.ok) throw new Error('unavailable');
+          const doc = await res.json();
+          const fields = doc.fields || {};
+          const free = Number(fields.freeStations?.integerValue ?? TOTAL_STATIONS_DEFAULT);
+          const total = Number(fields.totalStations?.integerValue ?? TOTAL_STATIONS_DEFAULT);
+          totalStations = total || TOTAL_STATIONS_DEFAULT;
+          if (liveBadge) {
+            const dotColor = free > 0 ? 'bg-lime' : 'bg-saffron';
+            const textColor = free > 0 ? 'text-lime' : 'text-saffron';
+            liveBadge.className = `inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-surface px-2.5 py-0.5 text-[11px] font-bold ${textColor}`;
+            liveBadge.innerHTML = `<span aria-hidden="true" class="h-1.5 w-1.5 rounded-full ${dotColor}"></span>${free}/${total} stations free now`;
+          }
+        } catch {
+          if (liveBadge) liveBadge.textContent = `${TOTAL_STATIONS_DEFAULT} PS5 stations`;
+        }
+      }
+
+      async function fetchDateSlots(dateKey) {
+        if (!dateKey) return;
+        daySlots = {};
+        try {
+          const res = await fetch(`${FIRESTORE_BASE_URL}/availability/${encodeURIComponent(dateKey)}`);
+          if (!res.ok) {
+            updateSlotStatus();
+            return;
+          }
+          const doc = await res.json();
+          const fields = doc.fields || {};
+          const total = Number(fields.totalStations?.integerValue ?? totalStations);
+          totalStations = total || totalStations;
+          const mapFields = fields.slots?.mapValue?.fields || {};
+          for (const [k, v] of Object.entries(mapFields)) {
+            daySlots[k] = Number(v?.integerValue ?? 0);
+          }
+        } catch {}
+        updateSlotStatus();
+      }
+
+      function updateSlotStatus() {
+        if (!slotStatusEl) return;
+        const rawTime = timeInput instanceof HTMLInputElement ? timeInput.value : '';
+        const info = syncDurationLimits(rawTime);
+        const setSubmitState = (disabled, label) => {
+          if (submitBtn instanceof HTMLButtonElement && !isSubmitting) {
+            submitBtn.disabled = disabled;
+            submitBtn.textContent = label;
+          }
+        };
+
+        if (!rawTime) {
+          slotStatusEl.textContent = `Open 11:00 AM – 1:00 AM daily (${totalStations} stations). Last 1h start: 12:00 AM.`;
+          slotStatusEl.className = 'rounded-xl border border-white/10 bg-surface px-3.5 py-2 text-xs text-ink-muted';
+          setSubmitState(false, 'Confirm Online Booking');
+          return;
+        }
+        if (!info.valid) {
+          slotStatusEl.textContent =
+            'We are open 11:00 AM – 1:00 AM. Pick a start time between 11:00 AM and 12:00 AM so your session ends by closing.';
+          slotStatusEl.className = 'rounded-xl border border-saffron/50 bg-saffron/10 px-3.5 py-2 text-xs font-medium text-saffron';
+          setSubmitState(true, 'Outside Opening Hours');
+          return;
+        }
+
+        const hours = Math.min(
+          durationInput instanceof HTMLSelectElement ? Number(durationInput.value) || 1 : 1,
+          info.maxHours
+        );
+        const peakUsed = getPeakUsed(rawTime, hours);
+        const left = Math.max(0, totalStations - peakUsed);
+        if (peakUsed >= totalStations) {
+          slotStatusEl.textContent = `Full for ${hours}h at ${formatDisplayTime(rawTime)} (${peakUsed}/${totalStations} booked). Pick another time or message us on WhatsApp.`;
+          slotStatusEl.className = 'rounded-xl border border-saffron/50 bg-saffron/10 px-3.5 py-2 text-xs font-medium text-saffron';
+          setSubmitState(true, 'Slot Full — Pick Another Time');
+        } else if (left === 1) {
+          slotStatusEl.textContent = `Only 1 of ${totalStations} stations left for ${formatDisplayTime(rawTime)} (${hours}h).`;
+          slotStatusEl.className = 'rounded-xl border border-cyan/45 bg-cyan/10 px-3.5 py-2 text-xs font-medium text-cyan';
+          setSubmitState(false, 'Confirm Online Booking');
+        } else {
+          slotStatusEl.textContent = `${left} of ${totalStations} stations available for ${formatDisplayTime(rawTime)} (${hours}h).`;
+          slotStatusEl.className = 'rounded-xl border border-lime/35 bg-lime/10 px-3.5 py-2 text-xs font-medium text-lime';
+          setSubmitState(false, 'Confirm Online Booking');
+        }
       }
 
       function getSelectedPlan() {
@@ -309,6 +474,8 @@ const plans = pricing.plans;
       }
 
       function updateEstimate() {
+        const rawTime = timeInput instanceof HTMLInputElement ? timeInput.value : '';
+        syncDurationLimits(rawTime);
         const plan = getSelectedPlan();
         const hours = durationInput instanceof HTMLSelectElement ? Number(durationInput.value) || 1 : 1;
         let players = 1;
@@ -333,6 +500,7 @@ const plans = pricing.plans;
             ? `₹${plan.rate} × ${players} player${players > 1 ? 's' : ''} × ${hrLabel}`
             : `₹${plan.rate} × ${hrLabel}`;
         }
+        updateSlotStatus();
         return { plan, hours, players, total };
       }
 
@@ -353,8 +521,15 @@ const plans = pricing.plans;
       }
 
       form.addEventListener('change', updateEstimate);
-      if (playersInput) playersInput.addEventListener('input', updateEstimate);
+      form.addEventListener('input', updateEstimate);
+      if (dateInput) {
+        dateInput.addEventListener('change', () => {
+          if (dateInput instanceof HTMLInputElement) fetchDateSlots(dateInput.value);
+        });
+      }
       updateEstimate();
+      fetchLiveAvailability();
+      if (dateInput instanceof HTMLInputElement) fetchDateSlots(dateInput.value);
 
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -370,15 +545,30 @@ const plans = pricing.plans;
           return;
         }
         const { plan, hours, players, total } = updateEstimate();
+        const opInfo = getOperatingInfo(rawTime);
+        if (!opInfo.valid || hours > opInfo.maxHours) {
+          if (status) status.innerHTML = '<span class="text-saffron">Please pick a start time between 11:00 AM and 12:00 AM so your session ends by 1:00 AM closing.</span>';
+          return;
+        }
         const hrLabel = hours === 1 ? '1 hr' : `${hours} hrs`;
         const nowMs = Date.now();
 
+        isSubmitting = true;
         if (submitBtn instanceof HTMLButtonElement) {
           submitBtn.disabled = true;
-          submitBtn.textContent = 'Submitting booking...';
+          submitBtn.textContent = 'Checking slot & booking...';
         }
 
         try {
+          await fetchDateSlots(rawDate);
+          const peakUsed = getPeakUsed(rawTime, hours);
+          if (peakUsed >= totalStations) {
+            if (status) {
+              status.innerHTML = `<span class="text-saffron">All ${totalStations} stations are booked for ${hours}h at ${formatDisplayTime(rawTime)}. Please pick another time or message us on WhatsApp.</span>`;
+            }
+            return;
+          }
+
           const numVal = (n) => (Number.isInteger(n) ? { integerValue: String(n) } : { doubleValue: n });
           const docIdReq = `web-${nowMs}-${Math.random().toString(36).slice(2, 8)}`;
           const payload = {
@@ -436,10 +626,8 @@ const plans = pricing.plans;
             status.innerHTML = `<span class="text-saffron">Could not save online right now. <a href="${fallbackUrl}" target="_blank" rel="noopener noreferrer" data-skip-modal class="underline">Message on WhatsApp instead</a>.</span>`;
           }
         } finally {
-          if (submitBtn instanceof HTMLButtonElement) {
-            submitBtn.disabled = false;
-            submitBtn.textContent = 'Confirm Online Booking';
-          }
+          isSubmitting = false;
+          updateSlotStatus();
         }
       });
     })();
