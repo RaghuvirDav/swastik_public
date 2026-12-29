@@ -6,11 +6,12 @@ interface Props {
 }
 
 const { headingId = 'faq-heading' } = Astro.props;
+const publishedItems = faqData.items.filter((item) => !item.answer.includes('[['));
 ---
 
 <section class="faq-accordion" aria-labelledby={headingId}>
   <div class="space-y-3">
-    {faqData.items.map((item) => (
+    {publishedItems.map((item) => (
       <details>
         <summary>{item.question}</summary>
         <div class="faq-answer">

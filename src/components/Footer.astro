@@ -96,8 +96,8 @@ const waPlaceholder = isPlaceholder(business.phone.whatsappDigits);
             <Icon name="phone" class="mt-0.5 h-4 w-4 shrink-0 text-saffron" />
             <span>{business.phone.display}</span>
           </p>
-          <div class="flex flex-wrap gap-3 pt-1">
-            {igUrl ? (
+          {igUrl && (
+            <div class="flex flex-wrap gap-3 pt-1">
               <a
                 href={igUrl}
                 target="_blank"
@@ -107,10 +107,8 @@ const waPlaceholder = isPlaceholder(business.phone.whatsappDigits);
                 <Icon name="instagram" class="h-4 w-4" />
                 <span>Instagram</span>
               </a>
-            ) : (
-              <span class="placeholder-tag">{business.socials.instagram}</span>
-            )}
-          </div>
+            </div>
+          )}
         </address>
       </div>
     </div>

@@ -26,7 +26,7 @@ Tagline: lucky start. locked in.
 ## Pricing (INR)
 - **Single Player (all games except GTA VI):** ₹150 per hour (per station)
 - **Multiplayer:** ₹120 per player per hour
-- **GTA VI:** ₹220 per hour (per station)
+- **GTA VI:** ₹220 per hour (per station, 1 player)
 - **Group / Party Bookings:** Custom quote via WhatsApp
 
 ## Games Available
@@ -42,5 +42,5 @@ Tagline: lucky start. locked in.
 - [Games](https://swastikarena.com/games): Filterable and searchable PS5 games library
 - [Pricing](https://swastikarena.com/pricing): Rate card, group packages, and house rules
 - [Gallery](https://swastikarena.com/gallery): Real photos and lounge walkthrough video
-- [Contact](https://swastikarena.com/contact): Map, hours, and WhatsApp booking form with live ₹ estimator
+- [Contact](https://swastikarena.com/contact): Map, hours, and online booking form with live ₹ estimator
 - [Privacy Policy](https://swastikarena.com/privacy): Privacy and analytics details

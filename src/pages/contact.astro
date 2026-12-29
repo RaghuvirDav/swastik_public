@@ -244,13 +244,11 @@ const plans = pricing.plans;
 
             <div class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-white/10 pt-4 text-sm">
               <p class="text-ink-muted">Phone: <span class="text-ink">{business.phone.display}</span></p>
-              {igUrl ? (
+              {igUrl && (
                 <a href={igUrl} target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-cyan hover:text-lime">
                   <Icon name="instagram" class="h-4 w-4" />
                   <span>Instagram</span>
                 </a>
-              ) : (
-                <span class="placeholder-tag">{business.socials.instagram}</span>
               )}
             </div>
           </div>

@@ -6,11 +6,12 @@ import Icon from '../components/Icon.astro';
 import pricing from '../data/pricing.json';
 import rules from '../data/rules.json';
 import { isPlaceholder } from '../lib/links';
+const publishedRules = rules.items.filter((r) => !r.includes('[['));
 ---
 
 <BaseLayout
   title="Pricing & Rate Card | Swastik Arena, CG Road, Ahmedabad"
-  description="Hourly PS5 gaming rates, group packages, and house rules at Swastik Arena gaming lounge on CG Road, Navrangpura, Ahmedabad."
+  description="Hourly PS5 gaming rates at Swastik Arena, CG Road, Ahmedabad: Single Player ₹150/hr per station, Multiplayer ₹120/player/hr, and GTA VI ₹220/hr per station."
 >
   <section class="ambient-grid border-b border-white/10 py-14 sm:py-16">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -124,26 +125,34 @@ import { isPlaceholder } from '../lib/links';
     </div>
   </section>
 
-  <!-- House rules -->
-  <section class="py-12 sm:py-16" aria-labelledby="rules-heading">
+  <!-- House rules (shown once confirmed by owner) -->
+  <section
+    class="py-12 sm:py-16"
+    aria-labelledby={publishedRules.length > 0 ? 'rules-heading' : undefined}
+    aria-label={publishedRules.length === 0 ? 'Book a session' : undefined}
+  >
     <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
       <div class="arena-card p-6 sm:p-8">
-        <div class="flex items-center gap-3">
-          <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-violet/45 bg-violet/15 text-violet">
-            <Icon name="shield" class="h-5 w-5" />
-          </span>
-          <h2 id="rules-heading" class="font-display text-xl font-bold lowercase text-ink">
-            house rules
-          </h2>
-        </div>
+        {publishedRules.length > 0 && (
+          <>
+            <div class="flex items-center gap-3">
+              <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-violet/45 bg-violet/15 text-violet">
+                <Icon name="shield" class="h-5 w-5" />
+              </span>
+              <h2 id="rules-heading" class="font-display text-xl font-bold lowercase text-ink">
+                house rules
+              </h2>
+            </div>
 
-        <ul class="mt-5 space-y-3 text-sm leading-relaxed text-ink-muted list-disc pl-5">
-          {rules.items.map((rule) => (
-            <li>{rule}</li>
-          ))}
-        </ul>
+            <ul class="mt-5 space-y-3 text-sm leading-relaxed text-ink-muted list-disc pl-5">
+              {publishedRules.map((rule) => (
+                <li>{rule}</li>
+              ))}
+            </ul>
+          </>
+        )}
 
-        <div class="mt-8 flex flex-col gap-3 border-t border-white/10 pt-6 sm:flex-row sm:items-center sm:justify-between">
+        <div class={`flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between ${publishedRules.length > 0 ? 'mt-8 border-t border-white/10 pt-6' : ''}`}>
           <p class="text-sm text-ink">Ready to lock in a station on CG Road?</p>
           <WhatsAppButton label="Book Online" location="pricing_page_bottom" />
         </div>

@@ -1,7 +1,7 @@
 {
   "currency": "INR",
   "currencySymbol": "₹",
-  "note": "Single player ₹150/hr · Multiplayer ₹120/player/hr · GTA VI ₹220/hr",
+  "note": "Single Player ₹150/hr per station · Multiplayer ₹120 per player/hr · GTA VI ₹220/hr per station (1 player)",
   "showWeekendRates": false,
   "showHappyHour": false,
   "happyHour": {
@@ -17,7 +17,7 @@
       "rate": 150,
       "perPlayer": false,
       "priceDisplay": "₹150",
-      "unit": "per hour",
+      "unit": "per station / hr",
       "rateLabel": "₹150/hr"
     },
     {
@@ -35,7 +35,7 @@
       "rate": 220,
       "perPlayer": false,
       "priceDisplay": "₹220",
-      "unit": "per hour",
+      "unit": "per station / hr",
       "rateLabel": "₹220/hr"
     }
   ],
@@ -45,8 +45,8 @@
       "name": "Single Player",
       "duration": "Per hour",
       "price": "₹150",
-      "unit": "per hour",
-      "description": "All single-player PS5 games (excluding GTA VI) on a 55-inch 4K TV station.",
+      "unit": "per station / hr",
+      "description": "All single-player PS5 games (excluding GTA VI) for 1 player on a 55-inch 4K TV station.",
       "accent": "cyan",
       "highlight": false,
       "whatsappMessage": "Hi Swastik Arena! I'd like to book a Single Player PS5 session (₹150/hr)."
@@ -67,8 +67,8 @@
       "name": "GTA VI",
       "duration": "Per hour",
       "price": "₹220",
-      "unit": "per hour",
-      "description": "Dedicated hourly rate for GTA VI on a 55-inch 4K screen with AC & bean bags.",
+      "unit": "per station / hr",
+      "description": "Dedicated hourly rate for GTA VI (1 player, per station) on a 55-inch 4K screen with AC & bean bags.",
       "accent": "saffron",
       "highlight": false,
       "whatsappMessage": "Hi Swastik Arena! I'd like to book a GTA VI session (₹220/hr)."
@@ -80,7 +80,7 @@
       "duration": "1 hour",
       "weekdayPrice": "₹150",
       "weekendPrice": "₹150",
-      "notes": "Per station, per hour."
+      "notes": "Per station, per hour (1 player)."
     },
     {
       "plan": "Multiplayer",
@@ -94,7 +94,7 @@
       "duration": "1 hour",
       "weekdayPrice": "₹220",
       "weekendPrice": "₹220",
-      "notes": "Per station, per hour."
+      "notes": "Per station, per hour (1 player)."
     },
     {
       "plan": "Group / Party Package",

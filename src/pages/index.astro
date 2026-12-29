@@ -37,10 +37,12 @@ const writeReviewUrl = getWriteReviewUrl();
 const igUrl = getInstagramUrl();
 const phonePlaceholder = isPlaceholder(business.phone.e164);
 
+const publishedFaqs = faqData.items.filter((item) => !item.answer.includes('[['));
+
 const faqSchema = {
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
-  mainEntity: faqData.items.map((item) => ({
+  mainEntity: publishedFaqs.map((item) => ({
     '@type': 'Question',
     name: item.question,
     acceptedAnswer: {
@@ -454,13 +456,11 @@ const packageBorderClass: Record<string, string> = {
             </dl>
             <div class="mt-4 flex flex-wrap items-center gap-4 border-t border-white/10 pt-4 text-sm">
               <span class="text-ink-muted">Phone: <span class="text-ink">{business.phone.display}</span></span>
-              {igUrl ? (
+              {igUrl && (
                 <a href={igUrl} target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-cyan hover:text-lime">
                   <Icon name="instagram" class="h-4 w-4" />
                   <span>Instagram</span>
                 </a>
-              ) : (
-                <span class="placeholder-tag">{business.socials.instagram}</span>
               )}
             </div>
           </div>

@@ -420,24 +420,36 @@ const plans = pricing.plans;
         slotStatusEl.className = 'rounded-xl border border-white/10 bg-surface px-3.5 py-2 text-xs text-ink-muted';
         return;
       }
+      const hours = getSelectedDuration();
       const [h, m] = rawTime.split(':').map(Number);
-      const mins = h * 60 + m;
-      const rounded = Math.floor(mins / 30) * 30;
-      const sh = pad(Math.floor(rounded / 60) % 24);
-      const sm = pad(rounded % 60);
-      const key = `${sh}:${sm}`;
-      const used = Number(daySlots[key] || 0);
-      const left = Math.max(0, totalStations - used);
+      const startMins = h * 60 + m;
+      const endMins = startMins + Math.max(30, Math.round(hours * 60));
+      let peakUsed = 0;
+      for (let t = Math.floor(startMins / 30) * 30; t < endMins; t += 30) {
+        const wrapped = ((t % 1440) + 1440) % 1440;
+        const key = `${pad(Math.floor(wrapped / 60))}:${pad(wrapped % 60)}`;
+        peakUsed = Math.max(peakUsed, Number(daySlots[key] || 0));
+      }
+      const left = Math.max(0, totalStations - peakUsed);
 
-      if (used >= totalStations) {
-        slotStatusEl.textContent = `Full at ${formatDisplayTime(rawTime)} (${used}/${totalStations} booked). Try another time or submit to join waitlist.`;
+      if (peakUsed >= totalStations) {
+        slotStatusEl.textContent = `Full for ${hours}h at ${formatDisplayTime(rawTime)} (${peakUsed}/${totalStations} booked). Pick another time or submit to join the waitlist.`;
         slotStatusEl.className = 'rounded-xl border border-saffron/50 bg-saffron/10 px-3.5 py-2 text-xs font-medium text-saffron';
+        if (submitBtn instanceof HTMLButtonElement && !submitBtn.disabled) {
+          submitBtn.textContent = 'Join Waitlist';
+        }
       } else if (left === 1) {
-        slotStatusEl.textContent = `Only 1 of ${totalStations} stations left around ${formatDisplayTime(rawTime)}.`;
+        slotStatusEl.textContent = `Only 1 of ${totalStations} stations left for ${formatDisplayTime(rawTime)} (${hours}h).`;
         slotStatusEl.className = 'rounded-xl border border-cyan/45 bg-cyan/10 px-3.5 py-2 text-xs font-medium text-cyan';
+        if (submitBtn instanceof HTMLButtonElement && !submitBtn.disabled) {
+          submitBtn.textContent = 'Confirm Online Booking';
+        }
       } else {
-        slotStatusEl.textContent = `${left} of ${totalStations} stations available around ${formatDisplayTime(rawTime)}.`;
+        slotStatusEl.textContent = `${left} of ${totalStations} stations available for ${formatDisplayTime(rawTime)} (${hours}h).`;
         slotStatusEl.className = 'rounded-xl border border-lime/35 bg-lime/10 px-3.5 py-2 text-xs font-medium text-lime';
+        if (submitBtn instanceof HTMLButtonElement && !submitBtn.disabled) {
+          submitBtn.textContent = 'Confirm Online Booking';
+        }
       }
     }
 

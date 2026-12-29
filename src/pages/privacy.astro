@@ -1,11 +1,14 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import business from '../data/business.json';
+import { isPlaceholder } from '../lib/links';
+
+const hasLegalName = !isPlaceholder(business.legalName);
 ---
 
 <BaseLayout
   title="Privacy Policy | Swastik Arena"
-  description="Privacy policy for Swastik Arena PS5 gaming café website in Ahmedabad — analytics, booking enquiries via WhatsApp or phone, and contact details."
+  description="Privacy policy for Swastik Arena PS5 gaming café website in Ahmedabad — analytics, online bookings, phone enquiries, and contact details."
 >
   <section class="ambient-grid border-b border-white/10 py-14 sm:py-16">
     <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
@@ -14,7 +17,7 @@ import business from '../data/business.json';
         privacy policy
       </h1>
       <p class="mt-3 text-sm text-ink-muted">
-        Last updated: [[LAST UPDATED DATE]]
+        Last updated: December 2026
       </p>
     </div>
   </section>
@@ -24,9 +27,8 @@ import business from '../data/business.json';
       <div class="arena-card p-6">
         <h2 class="font-display text-lg font-bold lowercase text-ink">who we are</h2>
         <p class="mt-3">
-          This website is operated by <strong class="text-ink">{business.name}</strong> (legal entity:{' '}
-          <span class="placeholder-tag">{business.legalName}</span>), located at{' '}
-          {business.address.full}.
+          This website is operated by <strong class="text-ink">{business.name}</strong>
+          {hasLegalName ? ` (${business.legalName})` : ''}, located at {business.address.full}.
         </p>
       </div>
 
