@@ -8,8 +8,8 @@ Every unknown value in the website is marked with `[[...]]` so nothing is invent
 - [x] `phone.whatsappDigits` — `917487989888`
 - [x] `hours.summary` — `Mon–Sun 11:00 AM – 1:00 AM`
 - [x] `hours.schedule[].hours`, `opens`, `closes` — all 7 days set to `11:00` – `01:00` (`11:00 AM – 1:00 AM`)
-- [ ] `socials.instagram` — full Instagram profile URL
-- [ ] `socials.instagramHandle` — e.g. `@swastikarena`
+- [x] `socials.instagram` — full Instagram profile URL
+- [x] `socials.instagramHandle` — e.g. `@swastikarena`
 - [x] `socials.googleMaps` — `https://share.google/nfrhAxjOrLu43yxF3`
 - [x] `socials.googleReviews` — `https://share.google/nfrhAxjOrLu43yxF3`
 - [x] `socials.googleWriteReview` — `https://share.google/nfrhAxjOrLu43yxF3` *(swap for direct write-review link later if preferred)*
