@@ -32,9 +32,9 @@
     },
     {
       "question": "Is there parking nearby?",
-      "answer": "[[OWNER TO ANSWER]]",
-      "linkLabel": null,
-      "linkHref": null
+      "answer": "Free two-wheeler parking is available in front of the building. Four-wheelers can park ahead on the street.",
+      "linkLabel": "Get directions",
+      "linkHref": "/contact"
     },
     {
       "question": "Do you sell snacks and drinks?",

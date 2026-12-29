@@ -12,7 +12,7 @@ Every unknown value in the website is marked with `[[...]]` so nothing is invent
 - [x] `socials.instagramHandle` — e.g. `@swastikarena`
 - [x] `socials.googleMaps` — `https://share.google/nfrhAxjOrLu43yxF3`
 - [x] `socials.googleReviews` — `https://share.google/nfrhAxjOrLu43yxF3`
-- [x] `socials.googleWriteReview` — `https://share.google/nfrhAxjOrLu43yxF3` *(swap for direct write-review link later if preferred)*
+- [ ] `socials.googleWriteReview` — replace `https://share.google/nfrhAxjOrLu43yxF3` with direct `https://g.page/r/.../review` link from Google Business Profile ("Ask for reviews")
 - [ ] `geo.latitude` & `geo.longitude` — exact pin coordinates for 209 Emerald, CG Road
 - [ ] `priceRange` — e.g. `₹₹`
 - [ ] `legalName` — legal business/proprietor name for Privacy Policy
@@ -37,16 +37,16 @@ Every unknown value in the website is marked with `[[...]]` so nothing is invent
 - [x] No copyrighted cover art or PlayStation logos used
 
 ## 5. FAQ (`src/data/faq.json`)
-- [ ] "Do I need to book in advance?" — `[[OWNER TO ANSWER]]`
-- [ ] "Can we come as a group or book for a birthday?" — `[[OWNER TO ANSWER]]`
+- [x] "Do I need to book in advance?" — walk-ins depend on which of 3 PS5 stations are free; online booking recommended
+- [x] "Can we come as a group or book for a birthday?" — 3 PS5 stations; custom quote via online booking form
 - [ ] "Can I play online or use my own PSN account?" — `[[OWNER TO ANSWER]]`
-- [ ] "Is there parking nearby?" — `[[OWNER TO ANSWER]]`
+- [x] "Is there parking nearby?" — free two-wheeler parking in front of building; four-wheelers park ahead on the street
 - [ ] "Do you sell snacks and drinks?" — `[[OWNER TO ANSWER]]`
 - [x] "What are your opening hours?" — `All days (Mon–Sun) 11:00 AM to 1:00 AM`
 
 ## 6. House rules & privacy (`src/data/rules.json`, `src/pages/privacy.astro`)
 - [ ] Confirm or edit each house rule in `src/data/rules.json`
-- [ ] Update `[[LAST UPDATED DATE]]` in `src/pages/privacy.astro`
+- [x] Update `[[LAST UPDATED DATE]]` in `src/pages/privacy.astro`
 
 ## 7. Brand assets & photos (`public/images/`, `public/`)
 - [x] Replace `logo-mark.png` (1200×1200) — updated from real neon reticle (+ WebP header/404 sizes)

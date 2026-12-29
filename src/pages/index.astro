@@ -369,14 +369,16 @@ const packageBorderClass: Record<string, string> = {
             <span>Read our Google reviews</span>
             <Icon name="external" class="h-4 w-4" />
           </a>
-          <a
-            href={writeReviewUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-white/20 px-5 py-3 text-sm font-semibold text-ink transition hover:border-cyan hover:text-cyan"
-          >
-            <span>Leave a review</span>
-          </a>
+          {writeReviewUrl !== reviewsUrl && (
+            <a
+              href={writeReviewUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-white/20 px-5 py-3 text-sm font-semibold text-ink transition hover:border-cyan hover:text-cyan"
+            >
+              <span>Leave a review</span>
+            </a>
+          )}
         </div>
       </div>
 
