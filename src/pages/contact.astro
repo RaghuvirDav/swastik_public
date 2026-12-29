@@ -381,6 +381,8 @@ const plans = pricing.plans;
         }
 
         try {
+          const numVal = (n) => (Number.isInteger(n) ? { integerValue: String(n) } : { doubleValue: n });
+          const docIdReq = `web-${nowMs}-${Math.random().toString(36).slice(2, 8)}`;
           const payload = {
             fields: {
               customerName: { stringValue: name },
@@ -389,9 +391,9 @@ const plans = pricing.plans;
               planName: { stringValue: plan.name },
               dateKey: { stringValue: rawDate },
               time: { stringValue: rawTime },
-              durationHours: { doubleValue: hours },
+              durationHours: numVal(hours),
               players: { integerValue: String(players) },
-              estimatedAmount: { doubleValue: total },
+              estimatedAmount: numVal(total),
               stationId: { nullValue: null },
               status: { stringValue: 'pending' },
               notes: { stringValue: '' },
@@ -400,7 +402,7 @@ const plans = pricing.plans;
               updatedBy: { stringValue: 'public_web' },
             },
           };
-          const res = await fetch(`${FIRESTORE_BASE_URL}/bookings`, {
+          const res = await fetch(`${FIRESTORE_BASE_URL}/bookings?documentId=${encodeURIComponent(docIdReq)}`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload),

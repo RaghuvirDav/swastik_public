@@ -583,6 +583,9 @@ const plans = pricing.plans;
       const planName = plan ? plan.name : 'Group / Party';
       const noteValue = enquiryMode ? `${enquiryMode.intro}${notesRaw ? ' — ' + notesRaw : ''}`.slice(0, 300) : notesRaw.slice(0, 300);
 
+      const numVal = (n) => (Number.isInteger(n) ? { integerValue: String(n) } : { doubleValue: n });
+      const docIdReq = `web-${nowMs}-${Math.random().toString(36).slice(2, 8)}`;
+
       const payload = {
         fields: {
           customerName: { stringValue: customerName },
@@ -591,9 +594,9 @@ const plans = pricing.plans;
           planName: { stringValue: planName },
           dateKey: { stringValue: rawDate },
           time: { stringValue: rawTime },
-          durationHours: { doubleValue: hours },
+          durationHours: numVal(hours),
           players: { integerValue: String(players) },
-          estimatedAmount: { doubleValue: total },
+          estimatedAmount: numVal(total),
           stationId: { nullValue: null },
           status: { stringValue: 'pending' },
           notes: { stringValue: noteValue },
@@ -609,7 +612,7 @@ const plans = pricing.plans;
       }
 
       try {
-        const res = await fetch(`${FIRESTORE_BASE_URL}/bookings`, {
+        const res = await fetch(`${FIRESTORE_BASE_URL}/bookings?documentId=${encodeURIComponent(docIdReq)}`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload),
