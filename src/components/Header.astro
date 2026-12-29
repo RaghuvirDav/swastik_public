@@ -75,15 +75,12 @@ const waPlaceholder = isPlaceholder(business.phone.whatsappDigits);
         <li class="pt-2 md:pt-0 md:pl-2">
           <a
             href={waUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            data-track="click_whatsapp"
+            data-open-booking
             data-track-location="header"
-            data-placeholder={waPlaceholder ? 'true' : undefined}
             class="glow-saffron inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-saffron px-4 py-2.5 text-sm font-bold text-surface transition hover:brightness-110"
           >
-            <Icon name="whatsapp" class="h-4 w-4 shrink-0" />
-            <span>Book on WhatsApp</span>
+            <Icon name="calendar" class="h-4 w-4 shrink-0" />
+            <span>Book Online</span>
           </a>
         </li>
       </ul>

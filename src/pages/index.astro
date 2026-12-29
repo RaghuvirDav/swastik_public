@@ -25,6 +25,7 @@ import {
   getWriteReviewUrl,
   isPlaceholder,
 } from '../lib/links';
+import { FIRESTORE_BASE_URL, TOTAL_STATIONS_DEFAULT } from '../lib/bookingApi';
 
 const featuredGames = gamesData.games.filter((g) => g.featured).slice(0, 12);
 const galleryPreview = galleryData.items.slice(0, 6);
@@ -65,7 +66,7 @@ const packageBorderClass: Record<string, string> = {
 
 <BaseLayout
   title="Swastik Arena | PS5 Gaming Café on CG Road, Ahmedabad"
-  description="Swastik Arena is a PS5 gaming café on CG Road, Navrangpura, Ahmedabad. 55-inch 4K TVs, AC lounge, comfy bean bags, solo, duo, and group gaming sessions. Book on WhatsApp."
+  description="Swastik Arena is a PS5 gaming café on CG Road, Navrangpura, Ahmedabad. 55-inch 4K TVs, AC lounge, comfy bean bags, solo, duo, and group gaming sessions. Book online with live availability."
   preloadImage={business.hero.image}
   extraSchema={[faqSchema]}
 >
@@ -95,10 +96,19 @@ const packageBorderClass: Record<string, string> = {
 
     <div class="relative mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8 lg:py-28">
       <div class="max-w-3xl">
-        <p class="inline-flex items-center gap-2 rounded-full border border-lime/40 bg-surface-2/85 px-3.5 py-1.5 font-display text-xs font-bold lowercase tracking-wide text-lime backdrop-blur-sm">
-          <span aria-hidden="true" class="h-2 w-2 rounded-full bg-saffron"></span>
-          {business.tagline}
-        </p>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <p class="inline-flex items-center gap-2 rounded-full border border-lime/40 bg-surface-2/85 px-3.5 py-1.5 font-display text-xs font-bold lowercase tracking-wide text-lime backdrop-blur-sm">
+            <span aria-hidden="true" class="h-2 w-2 rounded-full bg-saffron"></span>
+            {business.tagline}
+          </p>
+          <span
+            id="hero-live-status"
+            class="inline-flex items-center gap-2 rounded-full border border-cyan/40 bg-surface-2/85 px-3 py-1.5 text-xs font-semibold text-cyan backdrop-blur-sm"
+          >
+            <span aria-hidden="true" class="h-2 w-2 rounded-full bg-cyan"></span>
+            3 PS5 stations · Book online
+          </span>
+        </div>
 
         <h1 class="mt-5 font-display text-3xl font-extrabold leading-[1.12] tracking-tight text-ink text-glow-violet sm:text-5xl lg:text-6xl">
           {business.hero.headline}
@@ -109,7 +119,7 @@ const packageBorderClass: Record<string, string> = {
         </p>
 
         <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-          <WhatsAppButton label="Book on WhatsApp" location="hero" />
+          <WhatsAppButton label="Book Online" location="hero" />
 
           <a
             href={callUrl}
@@ -284,7 +294,7 @@ const packageBorderClass: Record<string, string> = {
               </div>
               <div class="mt-6">
                 <WhatsAppButton
-                  label="Enquire on WhatsApp"
+                  label="Book Online"
                   message={pkg.whatsappMessage}
                   location={`package_${pkg.id}`}
                   variant="outline"
@@ -484,4 +494,27 @@ const packageBorderClass: Record<string, string> = {
       </div>
     </div>
   </section>
+
+  <script is:inline define:vars={{ FIRESTORE_BASE_URL, TOTAL_STATIONS_DEFAULT }}>
+    (() => {
+      const badge = document.getElementById('hero-live-status');
+      if (!badge) return;
+      const load = () => {
+        fetch(`${FIRESTORE_BASE_URL}/availability/live`)
+          .then((r) => (r.ok ? r.json() : null))
+          .then((doc) => {
+            if (!doc || !doc.fields) return;
+            const free = Number(doc.fields.freeStations?.integerValue ?? TOTAL_STATIONS_DEFAULT);
+            const total = Number(doc.fields.totalStations?.integerValue ?? TOTAL_STATIONS_DEFAULT);
+            const dot = free > 0 ? 'bg-lime' : 'bg-saffron';
+            const txt = free > 0 ? 'text-lime border-lime/45' : 'text-saffron border-saffron/45';
+            badge.className = `inline-flex items-center gap-2 rounded-full border bg-surface-2/85 px-3 py-1.5 text-xs font-bold backdrop-blur-sm ${txt}`;
+            badge.innerHTML = `<span aria-hidden="true" class="h-2 w-2 rounded-full ${dot}"></span>${free}/${total} stations free right now`;
+          })
+          .catch(() => {});
+      };
+      if ('requestIdleCallback' in window) requestIdleCallback(load, { timeout: 2000 });
+      else setTimeout(load, 600);
+    })();
+  </script>
 </BaseLayout>

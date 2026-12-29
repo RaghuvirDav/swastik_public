@@ -124,18 +124,15 @@ const analyticsConfig = {
 
     <BookingModal />
 
-    <!-- Floating mobile WhatsApp action button -->
+    <!-- Floating mobile Book Online action button -->
     <a
       href={waUrl}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label="Book on WhatsApp"
-      data-track="click_whatsapp"
+      aria-label="Book Online"
+      data-open-booking
       data-track-location="floating_button"
-      data-placeholder={waPlaceholder ? 'true' : undefined}
       class="glow-saffron fixed right-4 bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] z-30 inline-flex h-14 w-14 items-center justify-center rounded-full bg-saffron text-surface transition hover:scale-105 hover:brightness-110 md:hidden"
     >
-      <Icon name="whatsapp" class="h-7 w-7" />
+      <Icon name="calendar" class="h-6 w-6" />
     </a>
 
     <!-- Analytics + conversion event tracking (deferred, non-blocking, preserves UTMs) -->
