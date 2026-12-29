@@ -68,7 +68,7 @@ import gamesData from '../data/games.json';
   <section class="py-12 sm:py-16">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
       <h2 class="visually-hidden">Available PS5 games</h2>
-      <div id="games-grid" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      <div id="games-grid" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {gamesData.games.map((game) => (
           <GameTile
             name={game.name}

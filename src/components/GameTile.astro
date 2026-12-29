@@ -12,6 +12,11 @@ interface Props {
 const { name, genre, players, tags = [], compact = false } = Astro.props;
 
 const genreAccent: Record<string, { border: string; badge: string; bar: string }> = {
+  Sports: {
+    border: 'hover:border-lime/60',
+    badge: 'text-lime bg-lime/10 border-lime/35',
+    bar: 'bg-lime',
+  },
   Football: {
     border: 'hover:border-lime/60',
     badge: 'text-lime bg-lime/10 border-lime/35',
@@ -31,6 +36,11 @@ const genreAccent: Record<string, { border: string; badge: string; bar: string }
     border: 'hover:border-violet/60',
     badge: 'text-ink bg-violet/20 border-violet/60',
     bar: 'bg-violet',
+  },
+  'On Demand': {
+    border: 'hover:border-cyan/60',
+    badge: 'text-cyan bg-cyan/10 border-cyan/35',
+    bar: 'bg-gradient-to-r from-violet via-cyan to-lime',
   },
   Party: {
     border: 'hover:border-saffron/60',

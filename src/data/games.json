@@ -1,56 +1,7 @@
 {
-  "note": "Replace placeholder game entries below with the exact PS5 games available at Swastik Arena. Do not add copyrighted box art.",
-  "genres": ["Football", "Racing", "Fighting", "Action", "Party"],
+  "note": "Games currently available at Swastik Arena. Add exact editions/titles as needed without copyrighted box art.",
+  "genres": ["Action", "Sports", "Fighting", "On Demand"],
   "games": [
-    {
-      "name": "[[GAME 1]]",
-      "genre": "Football",
-      "players": "[[PLAYERS]]",
-      "tags": ["Local multiplayer"],
-      "featured": true
-    },
-    {
-      "name": "[[GAME 2]]",
-      "genre": "Football",
-      "players": "[[PLAYERS]]",
-      "tags": ["Local multiplayer", "Online"],
-      "featured": true
-    },
-    {
-      "name": "[[GAME 3]]",
-      "genre": "Racing",
-      "players": "[[PLAYERS]]",
-      "tags": ["Local multiplayer"],
-      "featured": true
-    },
-    {
-      "name": "[[GAME 4]]",
-      "genre": "Racing",
-      "players": "[[PLAYERS]]",
-      "tags": ["Online"],
-      "featured": true
-    },
-    {
-      "name": "[[GAME 5]]",
-      "genre": "Fighting",
-      "players": "[[PLAYERS]]",
-      "tags": ["Local multiplayer"],
-      "featured": true
-    },
-    {
-      "name": "[[GAME 6]]",
-      "genre": "Fighting",
-      "players": "[[PLAYERS]]",
-      "tags": ["Local multiplayer"],
-      "featured": true
-    },
-    {
-      "name": "[[GAME 7]]",
-      "genre": "Action",
-      "players": "[[PLAYERS]]",
-      "tags": ["[[TAG]]"],
-      "featured": true
-    },
     {
       "name": "GTA VI",
       "genre": "Action",
@@ -59,32 +10,39 @@
       "featured": true
     },
     {
-      "name": "[[GAME 9]]",
-      "genre": "Party",
-      "players": "[[PLAYERS]]",
+      "name": "Football",
+      "genre": "Sports",
+      "players": "Solo / Multiplayer",
       "tags": ["Local multiplayer"],
       "featured": true
     },
     {
-      "name": "[[GAME 10]]",
-      "genre": "Party",
-      "players": "[[PLAYERS]]",
+      "name": "Cricket",
+      "genre": "Sports",
+      "players": "Solo / Multiplayer",
       "tags": ["Local multiplayer"],
       "featured": true
     },
     {
-      "name": "[[GAME 11]]",
+      "name": "WWE",
+      "genre": "Fighting",
+      "players": "Solo / Multiplayer",
+      "tags": ["Local multiplayer"],
+      "featured": true
+    },
+    {
+      "name": "Spider-Man",
       "genre": "Action",
-      "players": "[[PLAYERS]]",
-      "tags": ["Online"],
-      "featured": false
+      "players": "1 player",
+      "tags": ["Single player"],
+      "featured": true
     },
     {
-      "name": "[[GAME 12]]",
-      "genre": "Party",
-      "players": "[[PLAYERS]]",
-      "tags": ["Local multiplayer", "New"],
-      "featured": false
+      "name": "Game Pass (Download on the go)",
+      "genre": "On Demand",
+      "players": "Varies by game",
+      "tags": ["Download on the go"],
+      "featured": true
     }
   ]
 }

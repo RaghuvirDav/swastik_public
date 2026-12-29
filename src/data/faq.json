@@ -14,7 +14,7 @@
     },
     {
       "question": "Which games do you have?",
-      "answer": "Browse our current PS5 library across Football, Racing, Fighting, Action, and Party genres on the Games page.",
+      "answer": "We currently have GTA VI, Football, Cricket, WWE, Spider-Man, plus a game pass subscription where supported titles can be downloaded on the go.",
       "linkLabel": "See all games",
       "linkHref": "/games"
     },
@@ -44,7 +44,7 @@
     },
     {
       "question": "What are your opening hours?",
-      "answer": "[[HOURS — e.g. Mon–Sun 11:00–23:00]]. Check our Location & Hours section or message us on WhatsApp before you head over.",
+      "answer": "We are open all days (Monday to Sunday) from 11:00 AM to 1:00 AM.",
       "linkLabel": "Location & hours",
       "linkHref": "/contact"
     }

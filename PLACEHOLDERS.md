@@ -6,8 +6,8 @@ Every unknown value in the website is marked with `[[...]]` so nothing is invent
 - [x] `phone.display` — `+91 74879 89888`
 - [x] `phone.e164` — `+917487989888`
 - [x] `phone.whatsappDigits` — `917487989888`
-- [ ] `hours.summary` — e.g. `Mon–Sun 11:00–23:00`
-- [ ] `hours.schedule[].hours`, `opens`, `closes` — for all 7 days (24-hour format for schema)
+- [x] `hours.summary` — `Mon–Sun 11:00 AM – 1:00 AM`
+- [x] `hours.schedule[].hours`, `opens`, `closes` — all 7 days set to `11:00` – `01:00` (`11:00 AM – 1:00 AM`)
 - [ ] `socials.instagram` — full Instagram profile URL
 - [ ] `socials.instagramHandle` — e.g. `@swastikarena`
 - [x] `socials.googleMaps` — `https://share.google/nfrhAxjOrLu43yxF3`
@@ -32,9 +32,9 @@ Every unknown value in the website is marked with `[[...]]` so nothing is invent
 - [ ] `showHappyHour` — set `true` and fill `happyHour` fields if offering happy hours
 
 ## 4. Games (`src/data/games.json`)
-- [ ] Replace `[[GAME 1]]` through `[[GAME 12]]` with real PS5 game titles (add/remove entries as needed)
-- [ ] Fill `players` (e.g. `1–4 players`) and `tags` (`Local multiplayer`, `Online`, `New`)
-- [ ] Do not add copyrighted cover art or PlayStation logos
+- [x] Updated with real games: `GTA VI`, `Football`, `Cricket`, `WWE`, `Spider-Man`, and `Game Pass (Download on the go)`
+- [ ] Optional: add exact edition names (e.g. game years/versions) or player counts later
+- [x] No copyrighted cover art or PlayStation logos used
 
 ## 5. FAQ (`src/data/faq.json`)
 - [ ] "Do I need to book in advance?" — `[[OWNER TO ANSWER]]`
@@ -42,7 +42,7 @@ Every unknown value in the website is marked with `[[...]]` so nothing is invent
 - [ ] "Can I play online or use my own PSN account?" — `[[OWNER TO ANSWER]]`
 - [ ] "Is there parking nearby?" — `[[OWNER TO ANSWER]]`
 - [ ] "Do you sell snacks and drinks?" — `[[OWNER TO ANSWER]]`
-- [ ] "What are your opening hours?" — `[[HOURS]]`
+- [x] "What are your opening hours?" — `All days (Mon–Sun) 11:00 AM to 1:00 AM`
 
 ## 6. House rules & privacy (`src/data/rules.json`, `src/pages/privacy.astro`)
 - [ ] Confirm or edit each house rule in `src/data/rules.json`
